@@ -177,12 +177,18 @@
       width: 100%;
     }
 
+    .card.editing-mode {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
     .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -192,16 +198,60 @@
       color: var(--ink);
     }
 
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
     .btn-mini {
       background: #f8fafc;
       color: #334155;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px;
+      padding: 5px 9px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .btn-mini.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .summary-pill {
+      font-weight: 600;
     }
 
     .btn-abonar {
@@ -218,6 +268,22 @@
 
     .btn-abonar:active {
       background: #f0fdfa;
+    }
+
+    .btn-edit {
+      background: #ffffff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-edit:active {
+      background: #eff6ff;
     }
 
     .chips {
@@ -261,10 +327,27 @@
       min-width: 0;
     }
 
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     .field label {
       font-size: 12px;
       font-weight: 600;
       color: #475569;
+    }
+
+    .link-tiny {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f766e;
+      cursor: pointer;
     }
 
     .field input,
@@ -294,6 +377,10 @@
       cursor: pointer;
     }
 
+    .btn-primary.is-editing {
+      background: #1d4ed8;
+    }
+
     .btn-secondary {
       margin-top: 8px;
       height: 38px;
@@ -305,6 +392,20 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .queue-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #92400e;
     }
 
     .msg {
@@ -440,7 +541,12 @@
 
     <section id="registroCard" class="card">
       <div class="card-head">
-        <h2 class="card-title">Registro Rápido</h2>
+        <h2 id="formTitle" class="card-title">Registro Rápido</h2>
+      </div>
+
+      <div id="editBanner" class="edit-banner">
+        <span id="editBannerText">Editando movimiento...</span>
+        <button id="btnCancelEdit" type="button" class="btn-mini">Cancelar</button>
       </div>
 
       <div class="chips">
@@ -452,6 +558,7 @@
       </div>
 
       <form id="txForm">
+        <input id="editId" type="hidden" value="" />
         <div class="form-grid two-col">
           <div class="field">
             <label for="fecha">Fecha</label>
@@ -470,7 +577,10 @@
             <input id="concepto" type="text" placeholder="Ej. GLP, Indrive, Ricaldi" required />
           </div>
           <div class="field">
-            <label for="monto">Monto (S/)</label>
+            <div class="field-top">
+              <label for="monto">Monto (S/)</label>
+              <button id="btnClearMonto" type="button" class="link-tiny">Vaciar monto</button>
+            </div>
             <input id="monto" type="number" step="0.01" min="0.01" placeholder="0.00" required />
           </div>
           <div class="field">
@@ -505,13 +615,27 @@
 
         <button id="btnGuardar" type="submit" class="btn-primary">Guardar en Google Sheets</button>
         <div id="msgBox" class="msg"></div>
+
+        <div id="queueBox" class="queue-box">
+          <span id="queueText">Hay envíos pendientes.</span>
+          <button id="btnRetryQueue" type="button" class="btn-mini">Reenviar ahora</button>
+        </div>
       </form>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">Recurrentes Pendientes</h2>
-        <button id="btnToggleFijos" type="button" class="btn-mini">Ver todos</button>
+        <h2 class="card-title">Recurrentes del Mes</h2>
+        <div class="filter-group">
+          <button type="button" class="btn-mini active" data-fijo-filter="activos">Pendientes</button>
+          <button type="button" class="btn-mini" data-fijo-filter="abonados">Abonados</button>
+          <button type="button" class="btn-mini" data-fijo-filter="todos">Todos</button>
+        </div>
+      </div>
+      <div id="fijosResumen" class="summary-strip">
+        <span class="summary-pill">Al día: 0</span>
+        <span class="summary-pill">Abonados: 0</span>
+        <span class="summary-pill">Por cerrar: S/ 0.00</span>
       </div>
       <div id="fijosLista" class="list">
         <div class="empty-note">Sincroniza para ver los conceptos del mes.</div>
@@ -543,13 +667,15 @@
   <script>
     const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbyiBa1Kx39Xb92IgLFOVmfVTQX7YcGdWPMQSLL_dJHO79VcAwlCDj93cY9TTB0OnQPT/exec";
     const STORAGE_KEY = "control_financiero_v2_url";
+    const QUEUE_KEY = "control_financiero_v2_queue";
 
     const apiInput = document.getElementById("apiUrl");
     const periodoInput = document.getElementById("periodo");
     const fechaInput = document.getElementById("fecha");
+    const editIdInput = document.getElementById("editId");
 
     let ultimoEstado = null;
-    let mostrarTodosFijos = false;
+    let filtroFijos = "activos";
     let mostrarTodosMovs = false;
 
     const hoy = new Date();
@@ -576,15 +702,123 @@
         .replace(/"/g, "&quot;");
     }
 
-    function seleccionarCategoriaOpcional(catTexto) {
-      const catEl = document.getElementById("categoria");
-      if (!catTexto) return;
-      const match = Array.from(catEl.options).find(
-        (opt) => opt.value.toLowerCase() === String(catTexto).toLowerCase()
+    function asegurarOpcionSelect(selectEl, valor) {
+      if (!selectEl || !valor) return;
+      const match = Array.from(selectEl.options).find(
+        (opt) => opt.value.toLowerCase() === String(valor).toLowerCase()
       );
       if (match) {
-        catEl.value = match.value;
+        selectEl.value = match.value;
+      } else {
+        const extra = document.createElement("option");
+        extra.value = valor;
+        extra.textContent = valor;
+        selectEl.appendChild(extra);
+        selectEl.value = valor;
       }
+    }
+
+    function salirDeEdicion(limpiarCampos = false) {
+      editIdInput.value = "";
+      document.getElementById("registroCard").classList.remove("editing-mode");
+      document.getElementById("formTitle").textContent = "Registro Rápido";
+      document.getElementById("editBanner").style.display = "none";
+      const btnGuardar = document.getElementById("btnGuardar");
+      btnGuardar.textContent = "Guardar en Google Sheets";
+      btnGuardar.classList.remove("is-editing");
+
+      if (limpiarCampos) {
+        fechaInput.value = `${yyyy}-${mm}-${dd}`;
+        document.getElementById("concepto").value = "";
+        document.getElementById("monto").value = "";
+        document.getElementById("observaciones").value = "";
+      }
+    }
+
+    function iniciarEdicionMovimiento(idMov) {
+      if (!ultimoEstado || !Array.isArray(ultimoEstado.ultimosMovimientos)) return;
+      const mov = ultimoEstado.ultimosMovimientos.find((m) => String(m.id) === String(idMov));
+      if (!mov) return;
+
+      editIdInput.value = mov.id || "";
+      if (mov.fecha) fechaInput.value = String(mov.fecha).slice(0, 10);
+      asegurarOpcionSelect(document.getElementById("tipo"), mov.tipo || "Gasto");
+      document.getElementById("concepto").value = mov.concepto || "";
+      document.getElementById("monto").value = mov.monto !== undefined ? Number(mov.monto) : "";
+      asegurarOpcionSelect(document.getElementById("categoria"), mov.categoria || "Otros");
+      asegurarOpcionSelect(document.getElementById("metodo_pago"), mov.metodo_pago || mov.metodo || "Yape / Plin");
+      document.getElementById("observaciones").value = mov.obs || "";
+
+      document.getElementById("registroCard").classList.add("editing-mode");
+      document.getElementById("formTitle").textContent = "Editar Movimiento";
+      document.getElementById("editBanner").style.display = "flex";
+      document.getElementById("editBannerText").textContent = `Editando ${mov.id} • ${mov.concepto || ""}`;
+      const btnGuardar = document.getElementById("btnGuardar");
+      btnGuardar.textContent = "Actualizar movimiento";
+      btnGuardar.classList.add("is-editing");
+      document.getElementById("msgBox").textContent = "";
+
+      const registroEl = document.getElementById("registroCard");
+      if (registroEl) registroEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("monto").focus();
+    }
+
+    function leerCola() {
+      try {
+        const raw = localStorage.getItem(QUEUE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function guardarCola(cola) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(cola));
+      renderCola();
+    }
+
+    function renderCola() {
+      const cola = leerCola();
+      const box = document.getElementById("queueBox");
+      const txt = document.getElementById("queueText");
+      if (!cola.length) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "flex";
+      txt.textContent = `Tienes ${cola.length} registro(s) guardado(s) local por reintentar.`;
+    }
+
+    async function enviarPayload(url, payload) {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function reenviarCola() {
+      const url = apiInput.value.trim();
+      const cola = leerCola();
+      const msgBox = document.getElementById("msgBox");
+      if (!url || !cola.length) return;
+
+      msgBox.textContent = "Reenviando registros pendientes...";
+      const restantes = [];
+      for (const item of cola) {
+        try {
+          await enviarPayload(url, item);
+        } catch (_) {
+          restantes.push(item);
+        }
+      }
+      guardarCola(restantes);
+      msgBox.textContent = restantes.length
+        ? `Aún quedan ${restantes.length} registro(s) sin enviar.`
+        : "Cola enviada. Actualizando resumen...";
+      setTimeout(cargarDatos, 1500);
     }
 
     function prepararAbono(idx) {
@@ -592,23 +826,39 @@
       const item = ultimoEstado.fijosEstado[idx];
       if (!item) return;
 
+      salirDeEdicion(false);
+
       const ppto = Number(item.presupuestado) || 0;
       const real = Number(item.real) || 0;
       const pend = item.saldo !== undefined ? Number(item.saldo) : Math.max(ppto - real, 0);
 
-      document.getElementById("tipo").value = item.tipo === "Ingreso" ? "Ingreso" : "Gasto";
+      asegurarOpcionSelect(document.getElementById("tipo"), item.tipo === "Ingreso" ? "Ingreso" : "Gasto");
       document.getElementById("concepto").value = item.concepto || "";
-      seleccionarCategoriaOpcional(item.categoria);
+      asegurarOpcionSelect(document.getElementById("categoria"), item.categoria);
       document.getElementById("monto").value = pend > 0 ? pend.toFixed(2) : "";
       document.getElementById("observaciones").value = real > 0 ? `Abono parcial (previo S/ ${real.toFixed(2)})` : "";
 
       const registroEl = document.getElementById("registroCard");
       if (registroEl) registroEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("monto").focus();
+      const montoEl = document.getElementById("monto");
+      montoEl.focus();
+      montoEl.select();
     }
+
+    document.getElementById("btnCancelEdit").addEventListener("click", () => {
+      salirDeEdicion(true);
+      document.getElementById("msgBox").textContent = "Edición cancelada.";
+    });
+
+    document.getElementById("btnClearMonto").addEventListener("click", () => {
+      const montoEl = document.getElementById("monto");
+      montoEl.value = "";
+      montoEl.focus();
+    });
 
     document.querySelectorAll("[data-quick]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        salirDeEdicion(false);
         const key = btn.getAttribute("data-quick");
         const tipoEl = document.getElementById("tipo");
         const conceptoEl = document.getElementById("concepto");
@@ -617,34 +867,34 @@
         const metEl = document.getElementById("metodo_pago");
 
         if (key === "glp") {
-          tipoEl.value = "Gasto";
+          asegurarOpcionSelect(tipoEl, "Gasto");
           conceptoEl.value = "GLP";
-          catEl.value = "Combustible (GLP / Gas.)";
-          metEl.value = "Efectivo";
+          asegurarOpcionSelect(catEl, "Combustible (GLP / Gas.)");
+          asegurarOpcionSelect(metEl, "Efectivo");
           montoEl.value = "30";
         } else if (key === "gas") {
-          tipoEl.value = "Gasto";
+          asegurarOpcionSelect(tipoEl, "Gasto");
           conceptoEl.value = "Gasolina";
-          catEl.value = "Combustible (GLP / Gas.)";
-          metEl.value = "Efectivo";
+          asegurarOpcionSelect(catEl, "Combustible (GLP / Gas.)");
+          asegurarOpcionSelect(metEl, "Efectivo");
           montoEl.value = "20";
         } else if (key === "indrive") {
-          tipoEl.value = "Ingreso";
+          asegurarOpcionSelect(tipoEl, "Ingreso");
           conceptoEl.value = "Indrive";
-          catEl.value = "Taxi Aplicativo";
-          metEl.value = "Aplicativo";
+          asegurarOpcionSelect(catEl, "Taxi Aplicativo");
+          asegurarOpcionSelect(metEl, "Aplicativo");
           montoEl.value = "";
         } else if (key === "uber") {
-          tipoEl.value = "Ingreso";
+          asegurarOpcionSelect(tipoEl, "Ingreso");
           conceptoEl.value = "Uber";
-          catEl.value = "Taxi Aplicativo";
-          metEl.value = "Aplicativo";
+          asegurarOpcionSelect(catEl, "Taxi Aplicativo");
+          asegurarOpcionSelect(metEl, "Aplicativo");
           montoEl.value = "";
         } else if (key === "ahorro") {
-          tipoEl.value = "Ahorro Meta";
+          asegurarOpcionSelect(tipoEl, "Ahorro Meta");
           conceptoEl.value = "Meta de Ahorro";
-          catEl.value = "Meta / Ahorro";
-          metEl.value = "Transferencia";
+          asegurarOpcionSelect(catEl, "Meta / Ahorro");
+          asegurarOpcionSelect(metEl, "Transferencia");
           montoEl.value = "";
         }
         montoEl.focus();
@@ -697,6 +947,35 @@
       }
     }
 
+    function renderFijosResumen(fijosAll) {
+      let alDia = 0;
+      let abonados = 0;
+      let porCerrar = 0;
+
+      fijosAll.forEach((item) => {
+        const ppto = Number(item.presupuestado) || 0;
+        const real = Number(item.real) || 0;
+        const pend = item.saldo !== undefined ? Number(item.saldo) : Math.max(ppto - real, 0);
+
+        if (item.pagado || item.estado === "pagado") {
+          alDia += 1;
+        } else {
+          porCerrar += pend;
+          if (item.estado === "abonado" || real > 0) {
+            abonados += 1;
+          }
+        }
+      });
+
+      document.getElementById("fijosResumen").innerHTML = `
+        <span class="summary-pill">Al día: ${alDia}</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Abonados: ${abonados}</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Por cerrar: ${fmtMoney(porCerrar)}</span>
+      `;
+    }
+
     function renderTodo(data) {
       const r = data.resumen || {};
       document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
@@ -706,14 +985,25 @@
       document.getElementById("kpiBalance").textContent = fmtMoney(r.balance);
 
       const fijosAll = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
+      renderFijosResumen(fijosAll);
+
       const fijosConIndice = fijosAll.map((item, idx) => ({ item, idx }));
-      const fijosFiltrados = mostrarTodosFijos
-        ? fijosConIndice
-        : fijosConIndice.filter(({ item }) => !item.pagado);
+      const fijosFiltrados = fijosConIndice.filter(({ item }) => {
+        const real = Number(item.real) || 0;
+        const esPagado = Boolean(item.pagado || item.estado === "pagado");
+        const esAbonado = !esPagado && (item.estado === "abonado" || real > 0);
+
+        if (filtroFijos === "todos") return true;
+        if (filtroFijos === "abonados") return esAbonado;
+        return !esPagado;
+      });
 
       const fijosBox = document.getElementById("fijosLista");
       if (!fijosFiltrados.length) {
-        fijosBox.innerHTML = '<div class="empty-note">No hay recurrentes pendientes en este filtro.</div>';
+        const vacioMsg = filtroFijos === "abonados"
+          ? "No hay conceptos con abono parcial en este mes."
+          : "No hay recurrentes pendientes en este filtro.";
+        fijosBox.innerHTML = `<div class="empty-note">${vacioMsg}</div>`;
       } else {
         fijosBox.innerHTML = fijosFiltrados
           .map(({ item, idx }) => {
@@ -767,13 +1057,21 @@
             const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
             const signo = esIngreso ? "+" : "-";
             const cls = esIngreso ? "pos" : "neg";
+            const idEscapado = escapeHtml(m.id || "");
+            const btnEditHtml = m.id
+              ? `<button type="button" class="btn-edit" onclick="iniciarEdicionMovimiento('${idEscapado}')">Editar</button>`
+              : "";
+
             return `
               <div class="row-item">
                 <div class="row-main">
                   <div class="row-title">${escapeHtml(m.concepto)}</div>
                   <div class="row-sub">${escapeHtml(m.fecha)} • ${escapeHtml(m.categoria)} • ${escapeHtml(m.metodo_pago)}</div>
                 </div>
-                <div class="row-amt ${cls}">${signo}${fmtMoney(m.monto)}</div>
+                <div class="row-right">
+                  <div class="row-amt ${cls}">${signo}${fmtMoney(m.monto)}</div>
+                  ${btnEditHtml}
+                </div>
               </div>
             `;
           })
@@ -781,10 +1079,13 @@
       }
     }
 
-    document.getElementById("btnToggleFijos").addEventListener("click", () => {
-      mostrarTodosFijos = !mostrarTodosFijos;
-      document.getElementById("btnToggleFijos").textContent = mostrarTodosFijos ? "Solo pendientes" : "Ver todos";
-      if (ultimoEstado) renderTodo(ultimoEstado);
+    document.querySelectorAll("[data-fijo-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filtroFijos = btn.getAttribute("data-fijo-filter") || "activos";
+        document.querySelectorAll("[data-fijo-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (ultimoEstado) renderTodo(ultimoEstado);
+      });
     });
 
     document.getElementById("btnToggleMovs").addEventListener("click", () => {
@@ -799,6 +1100,8 @@
       cargarDatos();
     });
 
+    document.getElementById("btnRetryQueue").addEventListener("click", reenviarCola);
+
     periodoInput.addEventListener("change", cargarDatos);
 
     document.getElementById("txForm").addEventListener("submit", async (e) => {
@@ -812,10 +1115,15 @@
         return;
       }
 
+      const idEnEdicion = editIdInput.value.trim();
+      const esEdicion = Boolean(idEnEdicion);
+
       btn.disabled = true;
-      msgBox.textContent = "Guardando en Google Sheets...";
+      msgBox.textContent = esEdicion ? "Actualizando en Google Sheets..." : "Guardando en Google Sheets...";
 
       const payload = {
+        action: esEdicion ? "update" : "create",
+        id: esEdicion ? idEnEdicion : undefined,
         fecha: fechaInput.value,
         tipo: document.getElementById("tipo").value,
         concepto: document.getElementById("concepto").value.trim(),
@@ -827,23 +1135,23 @@
       };
 
       try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        msgBox.textContent = "Guardado enviado. Actualizando resumen...";
-        document.getElementById("monto").value = "";
-        document.getElementById("observaciones").value = "";
+        await enviarPayload(url, payload);
+        msgBox.textContent = esEdicion
+          ? `Movimiento ${idEnEdicion} actualizado. Actualizando resumen...`
+          : "Guardado enviado. Actualizando resumen...";
+        salirDeEdicion(true);
         setTimeout(cargarDatos, 1500);
       } catch (err) {
-        msgBox.textContent = "Error al enviar: " + err.message;
+        const cola = leerCola();
+        cola.push(payload);
+        guardarCola(cola);
+        msgBox.textContent = "Sin conexión al enviar: guardado en cola local para reintentar.";
       } finally {
         btn.disabled = false;
       }
     });
 
+    renderCola();
     cargarDatos();
   </script>
 </body>
