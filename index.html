@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Control V2" />
+  <meta name="theme-color" content="#4c5c92" />
+  <title>Control Financiero V2</title>
+  <link id="pwaManifest" rel="manifest" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #4c5c92;
+      --primary-dark: #364370;
+      --accent: #006a62;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok-bg: #dcfce7;
+      --ok-txt: #166534;
+      --warn-bg: #fee2e2;
+      --warn-txt: #991b1b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    input[type="month"] {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .container { padding: 14px; max-width: 640px; margin: 0 auto; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .kpi.full { grid-column: 1 / -1; background: #eef2ff; border-color: #c7d2fe; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .pos { color: var(--accent); }
+    .neg { color: var(--warn-txt); }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card h2 { margin: 0; font-size: 15px; color: var(--primary-dark); }
+    .btn-mini {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn-primary:disabled { opacity: 0.6; }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .item-title { font-size: 14px; font-weight: 600; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-left: 4px;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-txt); }
+    .badge.pend { background: var(--warn-bg); color: var(--warn-txt); }
+    .amount-col { text-align: right; font-weight: 700; font-size: 14px; white-space: nowrap; }
+
+    .config-box { font-size: 12px; color: var(--muted); }
+    .status-msg {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>Control Financiero V2</h1>
+        <div class="sub" id="syncStatus">Listo para conectar</div>
+      </div>
+      <input type="month" id="periodoInput" />
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Ingresos (Real)</div>
+        <div class="kpi-val pos" id="kpiIngresos">S/ 0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gastos (Real)</div>
+        <div class="kpi-val neg" id="kpiGastos">S/ 0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Combustible (GLP+Gas)</div>
+        <div class="kpi-val" id="kpiCombustible">S/ 0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Meta / Ahorro</div>
+        <div class="kpi-val" id="kpiAhorro">S/ 0.00</div>
+      </div>
+      <div class="kpi full">
+        <div class="kpi-label">Balance Neto del Periodo</div>
+        <div class="kpi-val" id="kpiBalance">S/ 0.00</div>
+      </div>
+    </div>
+
+    <!-- Registro Rápido -->
+    <div class="card" id="formCard">
+      <div class="card-header">
+        <h2>Registro Rápido</h2>
+        <button type="button" class="btn-mini" onclick="cargarDatos()">↻ Actualizar</button>
+      </div>
+      <div class="quick-chips">
+        <button type="button" class="chip" onclick="preset('Gasto', 'GLP', 'Combustible (GLP / Gas.)', 'Efectivo', 30)">+ GLP S/ 30</button>
+        <button type="button" class="chip" onclick="preset('Gasto', 'Gasolina', 'Combustible (GLP / Gas.)', 'Efectivo', 20)">+ Gasolina S/ 20</button>
+        <button type="button" class="chip" onclick="preset('Ingreso', 'Indrive', 'Taxi', 'Aplicativo', '')">+ Indrive</button>
+        <button type="button" class="chip" onclick="preset('Ingreso', 'Uber', 'Taxi', 'Aplicativo', '')">+ Uber</button>
+        <button type="button" class="chip" onclick="preset('Ahorro Meta', 'Meta de Ahorro', 'Meta / Ahorro', 'Transferencia', '')">+ Ahorro Meta</button>
+      </div>
+
+      <form id="txForm">
+        <div class="row">
+          <div class="field">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" required />
+          </div>
+          <div class="field">
+            <label for="tipo">Tipo</label>
+            <select id="tipo">
+              <option value="Gasto">Gasto</option>
+              <option value="Ingreso">Ingreso</option>
+              <option value="Ahorro Meta">Ahorro Meta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="concepto">Concepto / Cliente</label>
+            <input type="text" id="concepto" list="catalogoList" placeholder="Ej. Ricaldi, GLP, Menú" required />
+            <datalist id="catalogoList"></datalist>
+          </div>
+          <div class="field">
+            <label for="monto">Monto (S/)</label>
+            <input type="number" id="monto" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="categoria">Categoría</label>
+            <select id="categoria">
+              <option value="Internet">Internet</option>
+              <option value="Taxi">Taxi</option>
+              <option value="Combustible (GLP / Gas.)">Combustible (GLP / Gas.)</option>
+              <option value="Iker">Iker</option>
+              <option value="Internet / Alquiler">Internet / Alquiler</option>
+              <option value="Meta / Ahorro">Meta / Ahorro</option>
+              <option value="Alimentación">Alimentación</option>
+              <option value="Gastos Hormiga">Gastos Hormiga</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="metodo_pago">Método de pago</label>
+            <select id="metodo_pago">
+              <option value="Yape / Plin">Yape / Plin</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Aplicativo">Aplicativo</option>
+              <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+              <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="observaciones">Observaciones (opcional)</label>
+          <input type="text" id="observaciones" placeholder="Nota breve..." />
+        </div>
+
+        <button type="submit" class="btn-primary" id="btnGuardar">Guardar en Google Sheets</button>
+        <div class="status-msg" id="msgBox"></div>
+      </form>
+    </div>
+
+    <!-- Cobros y Fijos del Mes -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Cobros y Pagos Recurrentes</h2>
+        <span class="item-sub">Toca uno para registrar</span>
+      </div>
+      <div id="fijosLista">Pega tu URL de Apps Script abajo para cargar.</div>
+    </div>
+
+    <!-- Últimos Movimientos -->
+    <div class="card">
+      <h2>Últimos Movimientos</h2>
+      <div id="recientesLista"></div>
+    </div>
+
+    <!-- URL del Web App -->
+    <div class="card config-box">
+      <label for="apiUrl">URL de Implementación (Google Apps Script Web App)</label>
+      <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="margin-top:8px; display:flex; gap:8px;">
+        <button type="button" class="chip active" onclick="guardarUrl()">Guardar URL y Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Manifest en memoria para modo app en iPhone
+    const manifestObj = {
+      name: "Control Financiero V2",
+      short_name: "Control V2",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#f4f6fb",
+      theme_color: "#4c5c92"
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+    document.getElementById("pwaManifest").href = URL.createObjectURL(manifestBlob);
+
+    const STORAGE_KEY = "control_v2_gas_url";
+    const apiInput = document.getElementById("apiUrl");
+    const periodoInput = document.getElementById("periodoInput");
+    const fechaInput = document.getElementById("fecha");
+
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    periodoInput.value = `${yyyy}-${mm}`;
+    fechaInput.value = `${yyyy}-${mm}-${dd}`;
+
+    apiInput.value = localStorage.getItem(STORAGE_KEY) || "";
+
+    function fmtMoney(n) {
+      const num = Number(n || 0);
+      const sign = num < 0 ? "-" : "";
+      return `${sign}S/ ${Math.abs(num).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function guardarUrl() {
+      const url = apiInput.value.trim();
+      localStorage.setItem(STORAGE_KEY, url);
+      cargarDatos();
+    }
+
+    function preset(tipo, concepto, categoria, metodo, monto) {
+      document.getElementById("tipo").value = tipo;
+      document.getElementById("concepto").value = concepto;
+      document.getElementById("categoria").value = categoria;
+      document.getElementById("metodo_pago").value = metodo;
+      if (monto !== "") document.getElementById("monto").value = monto;
+      document.getElementById("monto").focus();
+    }
+
+    function quickCobrar(tipo, concepto, categoria, monto) {
+      const metodo = tipo === "Ingreso" ? "Yape / Plin" : "Transferencia";
+      preset(tipo, concepto, categoria, metodo, monto > 0 ? monto : "");
+      document.getElementById("formCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function cargarDatos() {
+      const url = apiInput.value.trim();
+      const periodo = periodoInput.value || `${yyyy}-${mm}`;
+      if (!url) {
+        document.getElementById("syncStatus").textContent = "Configura tu URL abajo";
+        return;
+      }
+
+      document.getElementById("syncStatus").textContent = "Sincronizando...";
+      try {
+        const res = await fetch(`${url}?periodo=${encodeURIComponent(periodo)}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Error al leer datos");
+        renderApp(json.data);
+        document.getElementById("syncStatus").textContent = `Sincronizado • ${periodo}`;
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "Error de conexión";
+        document.getElementById("fijosLista").innerHTML = `<div class="item-sub">${err.message}</div>`;
+      }
+    }
+
+    function renderApp(data) {
+      const r = data.resumen || {};
+      document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
+      document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
+      document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
+      document.getElementById("kpiAhorro").textContent = fmtMoney(r.ahorro);
+
+      const balEl = document.getElementById("kpiBalance");
+      balEl.textContent = fmtMoney(r.balance);
+      balEl.className = "kpi-val " + (Number(r.balance) >= 0 ? "pos" : "neg");
+
+      const dl = document.getElementById("catalogoList");
+      dl.innerHTML = "";
+      (data.fijosEstado || []).forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.concepto;
+        dl.appendChild(opt);
+      });
+
+      const fijosEl = document.getElementById("fijosLista");
+      const recurrentes = (data.fijosEstado || []).filter(x => Number(x.presupuestado) > 0);
+      fijosEl.innerHTML = recurrentes.map(item => {
+        const safeConcepto = String(item.concepto).replace(/'/g, "\\'");
+        const safeCat = String(item.categoria).replace(/'/g, "\\'");
+        const montoSugerido = item.diferencia > 0 ? item.diferencia : item.presupuestado;
+        return `
+          <div class="list-item" onclick="quickCobrar('${item.tipo}', '${safeConcepto}', '${safeCat}', ${montoSugerido})">
+            <div>
+              <div class="item-title">${item.concepto} <span class="badge ${item.pagado ? "ok" : "pend"}">${item.pagado ? "Pagado" : "Pendiente"}</span></div>
+              <div class="item-sub">${item.categoria} • Ppto: ${fmtMoney(item.presupuestado)} • Real: ${fmtMoney(item.real)}</div>
+            </div>
+            <div class="amount-col">${fmtMoney(item.diferencia)}</div>
+          </div>
+        `;
+      }).join("") || "<div class='item-sub'>Sin conceptos recurrentes activos.</div>";
+
+      const recEl = document.getElementById("recientesLista");
+      recEl.innerHTML = (data.recientes || []).map(tx => `
+        <div class="list-item">
+          <div>
+            <div class="item-title">${tx.concepto}</div>
+            <div class="item-sub">${tx.fecha} • ${tx.categoria} • ${tx.metodo}</div>
+          </div>
+          <div class="amount-col ${tx.tipo === "Ingreso" ? "pos" : ""}">
+            ${tx.tipo === "Ingreso" ? "+" : "-"}${fmtMoney(tx.monto)}
+          </div>
+        </div>
+      `).join("") || "<div class='item-sub'>Aún no hay movimientos registrados.</div>";
+    }
+
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = apiInput.value.trim();
+      const msgBox = document.getElementById("msgBox");
+      const btn = document.getElementById("btnGuardar");
+
+      if (!url) {
+        msgBox.textContent = "Primero pega y guarda la URL de tu Google Apps Script.";
+        return;
+      }
+
+      btn.disabled = true;
+      msgBox.textContent = "Guardando en Google Sheets...";
+
+      const payload = {
+        fecha: fechaInput.value,
+        tipo: document.getElementById("tipo").value,
+        concepto: document.getElementById("concepto").value,
+        categoria: document.getElementById("categoria").value,
+        metodo_pago: document.getElementById("metodo_pago").value,
+        monto: Number(document.getElementById("monto").value),
+        estado: "Pagado",
+        observaciones: document.getElementById("observaciones").value
+      };
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "No se pudo guardar");
+
+        msgBox.textContent = `Guardado (${json.id})`;
+        document.getElementById("monto").value = "";
+        document.getElementById("observaciones").value = "";
+        if (json.data) renderApp(json.data);
+        else cargarDatos();
+      } catch (err) {
+        msgBox.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    periodoInput.addEventListener("change", cargarDatos);
+    cargarDatos();
+  </script>
+</body>
+</html>
