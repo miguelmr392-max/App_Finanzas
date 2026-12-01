@@ -144,8 +144,11 @@
     .kpi-note {
       font-size: 11px;
       color: var(--muted);
-      margin-top: 5px;
-      line-height: 1.3;
+      margin-top: 6px;
+      line-height: 1.35;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .pos { color: #15803d; }
@@ -494,8 +497,8 @@
     .row-comment {
       font-size: 11px;
       color: #0f766e;
-      font-weight: 600;
-      margin-top: 3px;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
     .row-right {
@@ -571,8 +574,12 @@
       </div>
       <div class="kpi">
         <div class="kpi-label">Meta / Ahorro</div>
-        <div id="kpiAhorro" class="kpi-val">S/ 0.00</div>
-        <div id="kpiAhorroComentario" class="kpi-note">Guardaditos BCP: S/ 311.00 + S/ 0.00 = S/ 311.00</div>
+        <div id="kpiAhorro" class="kpi-val">S/ 81.00</div>
+        <div id="kpiAhorroDetalle" class="kpi-note">
+          <div>Saldo en cuenta: S/ 311.00</div>
+          <div>Guardaditos BCP: S/ 81.00</div>
+          <div class="row-comment">Total sumado: S/ 392.00</div>
+        </div>
       </div>
     </section>
 
@@ -714,7 +721,7 @@
     const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbyiBa1Kx39Xb92IgLFOVmfVTQX7YcGdWPMQSLL_dJHO79VcAwlCDj93cY9TTB0OnQPT/exec";
     const STORAGE_KEY = "control_financiero_v2_url";
     const QUEUE_KEY = "control_financiero_v2_queue";
-    const BASE_GUARDADITOS_BCP = 311;
+    const SALDO_CUENTA_BASE = 311;
 
     const apiInput = document.getElementById("apiUrl");
     const periodoInput = document.getElementById("periodo");
@@ -1063,15 +1070,18 @@
 
     function renderTodo(data) {
       const r = data.resumen || {};
-      const ahorroActual = Number(r.ahorro) || 0;
-      const totalGuardaditosBcp = BASE_GUARDADITOS_BCP + ahorroActual;
+      const guardaditosBcp = Number(r.ahorro) || 0;
+      const totalSumado = SALDO_CUENTA_BASE + guardaditosBcp;
 
       document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
       document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
       document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
-      document.getElementById("kpiAhorro").textContent = fmtMoney(ahorroActual);
-      document.getElementById("kpiAhorroComentario").textContent =
-        `Guardaditos BCP: S/ ${BASE_GUARDADITOS_BCP.toFixed(2)} + ${fmtMoney(ahorroActual)} = ${fmtMoney(totalGuardaditosBcp)}`;
+      document.getElementById("kpiAhorro").textContent = fmtMoney(guardaditosBcp);
+      document.getElementById("kpiAhorroDetalle").innerHTML = `
+        <div>Saldo en cuenta: ${fmtMoney(SALDO_CUENTA_BASE)}</div>
+        <div>Guardaditos BCP: ${fmtMoney(guardaditosBcp)}</div>
+        <div class="row-comment">Total sumado: ${fmtMoney(totalSumado)}</div>
+      `;
       document.getElementById("kpiBalance").textContent = fmtMoney(r.balance);
 
       const fijosAll = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
@@ -1145,17 +1155,11 @@
         movsBox.innerHTML = movsFiltrados
           .map((m) => {
             const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
-            const esAhorro = String(m.tipo || "").toLowerCase().includes("ahorro") ||
-              String(m.categoria || "").toLowerCase().includes("ahorro");
             const signo = esIngreso ? "+" : "-";
             const cls = esIngreso ? "pos" : "neg";
             const idEscapado = escapeHtml(m.id || "");
             const btnEditHtml = m.id
               ? `<button type="button" class="btn-edit" onclick="iniciarEdicionMovimiento('${idEscapado}')">Editar</button>`
-              : "";
-            const montoNum = Number(m.monto) || 0;
-            const comentarioAhorroHtml = esAhorro
-              ? `<div class="row-comment">Guardaditos BCP: S/ ${BASE_GUARDADITOS_BCP.toFixed(2)} + ${fmtMoney(montoNum)} = ${fmtMoney(BASE_GUARDADITOS_BCP + montoNum)}</div>`
               : "";
 
             return `
@@ -1163,10 +1167,9 @@
                 <div class="row-main">
                   <div class="row-title">${escapeHtml(m.concepto)}</div>
                   <div class="row-sub">${escapeHtml(m.fecha)} • ${escapeHtml(m.categoria)} • ${escapeHtml(m.metodo_pago)}</div>
-                  ${comentarioAhorroHtml}
                 </div>
                 <div class="row-right">
-                  <div class="row-amt ${cls}">${signo}${fmtMoney(montoNum)}</div>
+                  <div class="row-amt ${cls}">${signo}${fmtMoney(m.monto)}</div>
                   ${btnEditHtml}
                 </div>
               </div>
