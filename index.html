@@ -755,3 +755,14 @@
         document.getElementById("monto").value = "";
         document.getElementById("observaciones").value = "";
         setTimeout(cargarDatos, 1500);
+      } catch (err) {
+        msgBox.textContent = "Error al enviar: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>
