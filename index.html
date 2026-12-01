@@ -21,6 +21,8 @@
       --ok-fg: #166534;
       --warn-bg: #fef3c7;
       --warn-fg: #92400e;
+      --abono-bg: #dbeafe;
+      --abono-fg: #1d4ed8;
     }
 
     *, *::before, *::after {
@@ -202,6 +204,22 @@
       white-space: nowrap;
     }
 
+    .btn-abonar {
+      background: #ffffff;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-abonar:active {
+      background: #f0fdfa;
+    }
+
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -338,6 +356,14 @@
       text-overflow: ellipsis;
     }
 
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
     .row-amt {
       font-size: 13px;
       font-weight: 700;
@@ -360,6 +386,11 @@
     .badge-pend {
       background: var(--warn-bg);
       color: var(--warn-fg);
+    }
+
+    .badge-abono {
+      background: var(--abono-bg);
+      color: var(--abono-fg);
     }
 
     .empty-note {
@@ -407,7 +438,7 @@
       <div id="kpiBalance" class="val">S/ 0.00</div>
     </section>
 
-    <section class="card">
+    <section id="registroCard" class="card">
       <div class="card-head">
         <h2 class="card-title">Registro Rápido</h2>
       </div>
@@ -493,7 +524,7 @@
         <button id="btnToggleMovs" type="button" class="btn-mini">Ver todos</button>
       </div>
       <div id="movsLista" class="list">
-        <div class="empty-note">Sin movimientos cargados.</div>
+        <div class="empty-note">Sin movimientos registrados.</div>
       </div>
     </section>
 
@@ -543,6 +574,37 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function seleccionarCategoriaOpcional(catTexto) {
+      const catEl = document.getElementById("categoria");
+      if (!catTexto) return;
+      const match = Array.from(catEl.options).find(
+        (opt) => opt.value.toLowerCase() === String(catTexto).toLowerCase()
+      );
+      if (match) {
+        catEl.value = match.value;
+      }
+    }
+
+    function prepararAbono(idx) {
+      if (!ultimoEstado || !Array.isArray(ultimoEstado.fijosEstado)) return;
+      const item = ultimoEstado.fijosEstado[idx];
+      if (!item) return;
+
+      const ppto = Number(item.presupuestado) || 0;
+      const real = Number(item.real) || 0;
+      const pend = item.saldo !== undefined ? Number(item.saldo) : Math.max(ppto - real, 0);
+
+      document.getElementById("tipo").value = item.tipo === "Ingreso" ? "Ingreso" : "Gasto";
+      document.getElementById("concepto").value = item.concepto || "";
+      seleccionarCategoriaOpcional(item.categoria);
+      document.getElementById("monto").value = pend > 0 ? pend.toFixed(2) : "";
+      document.getElementById("observaciones").value = real > 0 ? `Abono parcial (previo S/ ${real.toFixed(2)})` : "";
+
+      const registroEl = document.getElementById("registroCard");
+      if (registroEl) registroEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("monto").focus();
     }
 
     document.querySelectorAll("[data-quick]").forEach((btn) => {
@@ -644,19 +706,36 @@
       document.getElementById("kpiBalance").textContent = fmtMoney(r.balance);
 
       const fijosAll = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
+      const fijosConIndice = fijosAll.map((item, idx) => ({ item, idx }));
       const fijosFiltrados = mostrarTodosFijos
-        ? fijosAll
-        : fijosAll.filter((item) => !item.pagado);
+        ? fijosConIndice
+        : fijosConIndice.filter(({ item }) => !item.pagado);
 
       const fijosBox = document.getElementById("fijosLista");
       if (!fijosFiltrados.length) {
         fijosBox.innerHTML = '<div class="empty-note">No hay recurrentes pendientes en este filtro.</div>';
       } else {
         fijosBox.innerHTML = fijosFiltrados
-          .map((item) => {
-            const pend = Math.max((Number(item.presupuestado) || 0) - (Number(item.real) || 0), 0);
-            const badgeClass = item.pagado ? "badge-ok" : "badge-pend";
-            const badgeText = item.pagado ? "Pagado" : "Pendiente";
+          .map(({ item, idx }) => {
+            const ppto = Number(item.presupuestado) || 0;
+            const real = Number(item.real) || 0;
+            const pend = item.saldo !== undefined ? Number(item.saldo) : Math.max(ppto - real, 0);
+            const abonosCount = Number(item.cantidadAbonos) || 0;
+
+            let badgeClass = "badge-pend";
+            let badgeText = "Pendiente";
+            if (item.pagado || item.estado === "pagado") {
+              badgeClass = "badge-ok";
+              badgeText = "Pagado";
+            } else if (item.estado === "abonado" || real > 0) {
+              badgeClass = "badge-abono";
+              badgeText = abonosCount > 1 ? `Abonado (${abonosCount})` : "Abonado";
+            }
+
+            const btnAbonoHtml = !item.pagado
+              ? `<button type="button" class="btn-abonar" onclick="prepararAbono(${idx})">Abonar</button>`
+              : "";
+
             return `
               <div class="row-item">
                 <div class="row-main">
@@ -664,9 +743,12 @@
                     <span>${escapeHtml(item.concepto)}</span>
                     <span class="badge ${badgeClass}">${badgeText}</span>
                   </div>
-                  <div class="row-sub">${escapeHtml(item.categoria)} • Ppto ${fmtMoney(item.presupuestado)} / Real ${fmtMoney(item.real)}</div>
+                  <div class="row-sub">${escapeHtml(item.categoria)} • Ppto ${fmtMoney(ppto)} / Real ${fmtMoney(real)}</div>
                 </div>
-                <div class="row-amt">${fmtMoney(pend)}</div>
+                <div class="row-right">
+                  <div class="row-amt">${fmtMoney(pend)}</div>
+                  ${btnAbonoHtml}
+                </div>
               </div>
             `;
           })
