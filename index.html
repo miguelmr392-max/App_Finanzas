@@ -141,6 +141,13 @@
       text-overflow: ellipsis;
     }
 
+    .kpi-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.3;
+    }
+
     .pos { color: #15803d; }
     .neg { color: #b91c1c; }
 
@@ -364,9 +371,15 @@
       font-size: 14px;
     }
 
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
     .btn-primary {
       width: 100%;
-      margin-top: 12px;
       height: 42px;
       border: none;
       border-radius: 8px;
@@ -379,6 +392,27 @@
 
     .btn-primary.is-editing {
       background: #1d4ed8;
+    }
+
+    .btn-danger {
+      display: none;
+      width: 100%;
+      height: 40px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger.visible {
+      display: block;
+    }
+
+    .btn-danger:active {
+      background: #fee2e2;
     }
 
     .btn-secondary {
@@ -457,6 +491,13 @@
       text-overflow: ellipsis;
     }
 
+    .row-comment {
+      font-size: 11px;
+      color: #0f766e;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
     .row-right {
       display: flex;
       flex-direction: column;
@@ -531,6 +572,7 @@
       <div class="kpi">
         <div class="kpi-label">Meta / Ahorro</div>
         <div id="kpiAhorro" class="kpi-val">S/ 0.00</div>
+        <div id="kpiAhorroComentario" class="kpi-note">Guardaditos BCP: S/ 311.00 + S/ 0.00 = S/ 311.00</div>
       </div>
     </section>
 
@@ -613,7 +655,11 @@
           <input id="observaciones" type="text" placeholder="Nota breve..." />
         </div>
 
-        <button id="btnGuardar" type="submit" class="btn-primary">Guardar en Google Sheets</button>
+        <div class="action-stack">
+          <button id="btnGuardar" type="submit" class="btn-primary">Guardar en Google Sheets</button>
+          <button id="btnEliminar" type="button" class="btn-danger">Eliminar movimiento</button>
+        </div>
+
         <div id="msgBox" class="msg"></div>
 
         <div id="queueBox" class="queue-box">
@@ -668,11 +714,13 @@
     const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbyiBa1Kx39Xb92IgLFOVmfVTQX7YcGdWPMQSLL_dJHO79VcAwlCDj93cY9TTB0OnQPT/exec";
     const STORAGE_KEY = "control_financiero_v2_url";
     const QUEUE_KEY = "control_financiero_v2_queue";
+    const BASE_GUARDADITOS_BCP = 311;
 
     const apiInput = document.getElementById("apiUrl");
     const periodoInput = document.getElementById("periodo");
     const fechaInput = document.getElementById("fecha");
     const editIdInput = document.getElementById("editId");
+    const btnEliminar = document.getElementById("btnEliminar");
 
     let ultimoEstado = null;
     let filtroFijos = "activos";
@@ -723,6 +771,7 @@
       document.getElementById("registroCard").classList.remove("editing-mode");
       document.getElementById("formTitle").textContent = "Registro Rápido";
       document.getElementById("editBanner").style.display = "none";
+      btnEliminar.classList.remove("visible");
       const btnGuardar = document.getElementById("btnGuardar");
       btnGuardar.textContent = "Guardar en Google Sheets";
       btnGuardar.classList.remove("is-editing");
@@ -753,6 +802,7 @@
       document.getElementById("formTitle").textContent = "Editar Movimiento";
       document.getElementById("editBanner").style.display = "flex";
       document.getElementById("editBannerText").textContent = `Editando ${mov.id} • ${mov.concepto || ""}`;
+      btnEliminar.classList.add("visible");
       const btnGuardar = document.getElementById("btnGuardar");
       btnGuardar.textContent = "Actualizar movimiento";
       btnGuardar.classList.add("is-editing");
@@ -848,6 +898,41 @@
     document.getElementById("btnCancelEdit").addEventListener("click", () => {
       salirDeEdicion(true);
       document.getElementById("msgBox").textContent = "Edición cancelada.";
+    });
+
+    btnEliminar.addEventListener("click", async () => {
+      const idEliminar = editIdInput.value.trim();
+      const conceptoActual = document.getElementById("concepto").value.trim();
+      const url = apiInput.value.trim();
+      const msgBox = document.getElementById("msgBox");
+
+      if (!idEliminar) return;
+      if (!url) {
+        msgBox.textContent = "Primero guarda la URL /exec de tu Apps Script.";
+        return;
+      }
+
+      const confirmar = window.confirm(`¿Eliminar el movimiento ${idEliminar} (${conceptoActual || "sin concepto"})? Esta acción borrará la fila en Google Sheets.`);
+      if (!confirmar) return;
+
+      btnEliminar.disabled = true;
+      document.getElementById("btnGuardar").disabled = true;
+      msgBox.textContent = `Eliminando ${idEliminar}...`;
+
+      try {
+        await enviarPayload(url, {
+          action: "delete",
+          id: idEliminar
+        });
+        msgBox.textContent = `Movimiento ${idEliminar} eliminado. Actualizando resumen...`;
+        salirDeEdicion(true);
+        setTimeout(cargarDatos, 1500);
+      } catch (_) {
+        msgBox.textContent = "Error de conexión al intentar eliminar el movimiento.";
+      } finally {
+        btnEliminar.disabled = false;
+        document.getElementById("btnGuardar").disabled = false;
+      }
     });
 
     document.getElementById("btnClearMonto").addEventListener("click", () => {
@@ -978,10 +1063,15 @@
 
     function renderTodo(data) {
       const r = data.resumen || {};
+      const ahorroActual = Number(r.ahorro) || 0;
+      const totalGuardaditosBcp = BASE_GUARDADITOS_BCP + ahorroActual;
+
       document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
       document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
       document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
-      document.getElementById("kpiAhorro").textContent = fmtMoney(r.ahorro);
+      document.getElementById("kpiAhorro").textContent = fmtMoney(ahorroActual);
+      document.getElementById("kpiAhorroComentario").textContent =
+        `Guardaditos BCP: S/ ${BASE_GUARDADITOS_BCP.toFixed(2)} + ${fmtMoney(ahorroActual)} = ${fmtMoney(totalGuardaditosBcp)}`;
       document.getElementById("kpiBalance").textContent = fmtMoney(r.balance);
 
       const fijosAll = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
@@ -1055,11 +1145,17 @@
         movsBox.innerHTML = movsFiltrados
           .map((m) => {
             const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
+            const esAhorro = String(m.tipo || "").toLowerCase().includes("ahorro") ||
+              String(m.categoria || "").toLowerCase().includes("ahorro");
             const signo = esIngreso ? "+" : "-";
             const cls = esIngreso ? "pos" : "neg";
             const idEscapado = escapeHtml(m.id || "");
             const btnEditHtml = m.id
               ? `<button type="button" class="btn-edit" onclick="iniciarEdicionMovimiento('${idEscapado}')">Editar</button>`
+              : "";
+            const montoNum = Number(m.monto) || 0;
+            const comentarioAhorroHtml = esAhorro
+              ? `<div class="row-comment">Guardaditos BCP: S/ ${BASE_GUARDADITOS_BCP.toFixed(2)} + ${fmtMoney(montoNum)} = ${fmtMoney(BASE_GUARDADITOS_BCP + montoNum)}</div>`
               : "";
 
             return `
@@ -1067,9 +1163,10 @@
                 <div class="row-main">
                   <div class="row-title">${escapeHtml(m.concepto)}</div>
                   <div class="row-sub">${escapeHtml(m.fecha)} • ${escapeHtml(m.categoria)} • ${escapeHtml(m.metodo_pago)}</div>
+                  ${comentarioAhorroHtml}
                 </div>
                 <div class="row-right">
-                  <div class="row-amt ${cls}">${signo}${fmtMoney(m.monto)}</div>
+                  <div class="row-amt ${cls}">${signo}${fmtMoney(montoNum)}</div>
                   ${btnEditHtml}
                 </div>
               </div>
