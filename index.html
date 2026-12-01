@@ -141,42 +141,8 @@
       text-overflow: ellipsis;
     }
 
-    .kpi-note {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 6px;
-      line-height: 1.35;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
     .pos { color: #15803d; }
     .neg { color: #b91c1c; }
-
-    .balance-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .balance-banner .label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e3a8a;
-      text-transform: uppercase;
-    }
-
-    .balance-banner .val {
-      font-size: 20px;
-      font-weight: 800;
-      color: #0f172a;
-    }
 
     .card {
       background: var(--card);
@@ -494,13 +460,6 @@
       text-overflow: ellipsis;
     }
 
-    .row-comment {
-      font-size: 11px;
-      color: #0f766e;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
     .row-right {
       display: flex;
       flex-direction: column;
@@ -561,32 +520,30 @@
   <main class="container">
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">Ingresos</div>
-        <div id="kpiIngresos" class="kpi-val pos">S/ 0.00</div>
+        <div class="kpi-label">Saldo en cuenta BCP</div>
+        <div id="kpiSaldoCuenta" class="kpi-val">S/ 311.00</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Gastos</div>
+        <div class="kpi-label">Guardaditos BCP</div>
+        <div id="kpiAhorro" class="kpi-val pos">S/ 81.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total sumado</div>
+        <div id="kpiTotalBcp" class="kpi-val">S/ 392.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gastos del mes</div>
         <div id="kpiGastos" class="kpi-val neg">S/ 0.00</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Combustible</div>
-        <div id="kpiCombustible" class="kpi-val">S/ 0.00</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Meta / Ahorro</div>
-        <div id="kpiAhorro" class="kpi-val">S/ 81.00</div>
-        <div id="kpiAhorroDetalle" class="kpi-note">
-          <div>Saldo en cuenta: S/ 311.00</div>
-          <div>Guardaditos BCP: S/ 81.00</div>
-          <div class="row-comment">Total sumado: S/ 392.00</div>
-        </div>
       </div>
     </section>
 
-    <section class="balance-banner">
-      <div class="label">Balance Neto</div>
-      <div id="kpiBalance" class="val">S/ 0.00</div>
-    </section>
+    <div class="summary-strip" style="margin-bottom: 0;">
+      <span class="summary-pill">Ingresos del mes: <strong id="kpiIngresos">S/ 0.00</strong></span>
+      <span class="summary-pill">•</span>
+      <span class="summary-pill">Combustible: <strong id="kpiCombustible">S/ 0.00</strong></span>
+      <span class="summary-pill">•</span>
+      <span style="color: var(--muted);">Balance neto del mes: <span id="kpiBalance">S/ 0.00</span></span>
+    </div>
 
     <section id="registroCard" class="card">
       <div class="card-head">
@@ -1073,15 +1030,12 @@
       const guardaditosBcp = Number(r.ahorro) || 0;
       const totalSumado = SALDO_CUENTA_BASE + guardaditosBcp;
 
-      document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
-      document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
-      document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
+      document.getElementById("kpiSaldoCuenta").textContent = fmtMoney(SALDO_CUENTA_BASE);
       document.getElementById("kpiAhorro").textContent = fmtMoney(guardaditosBcp);
-      document.getElementById("kpiAhorroDetalle").innerHTML = `
-        <div>Saldo en cuenta: ${fmtMoney(SALDO_CUENTA_BASE)}</div>
-        <div>Guardaditos BCP: ${fmtMoney(guardaditosBcp)}</div>
-        <div class="row-comment">Total sumado: ${fmtMoney(totalSumado)}</div>
-      `;
+      document.getElementById("kpiTotalBcp").textContent = fmtMoney(totalSumado);
+      document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
+      document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
+      document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
       document.getElementById("kpiBalance").textContent = fmtMoney(r.balance);
 
       const fijosAll = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
