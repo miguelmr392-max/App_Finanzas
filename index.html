@@ -21,7 +21,6 @@
       --ok-fg: #166534;
       --warn-bg: #fef3c7;
       --warn-fg: #92400e;
-      --bad-fg: #b91c1c;
     }
 
     *, *::before, *::after {
@@ -468,4 +467,299 @@
           </div>
         </div>
 
-        <div class="field" style
+        <div class="field" style="margin-top: 10px;">
+          <label for="observaciones">Observaciones (opcional)</label>
+          <input id="observaciones" type="text" placeholder="Nota breve..." />
+        </div>
+
+        <button id="btnGuardar" type="submit" class="btn-primary">Guardar en Google Sheets</button>
+        <div id="msgBox" class="msg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Recurrentes Pendientes</h2>
+        <button id="btnToggleFijos" type="button" class="btn-mini">Ver todos</button>
+      </div>
+      <div id="fijosLista" class="list">
+        <div class="empty-note">Sincroniza para ver los conceptos del mes.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Últimos Movimientos</h2>
+        <button id="btnToggleMovs" type="button" class="btn-mini">Ver todos</button>
+      </div>
+      <div id="movsLista" class="list">
+        <div class="empty-note">Sin movimientos cargados.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Conexión Apps Script</h2>
+      </div>
+      <div class="field">
+        <label for="apiUrl">URL de Implementación (/exec)</label>
+        <input id="apiUrl" type="url" value="https://script.google.com/macros/s/AKfycbyiBa1Kx39Xb92IgLFOVmfVTQX7YcGdWPMQSLL_dJHO79VcAwlCDj93cY9TTB0OnQPT/exec" />
+      </div>
+      <button id="btnSaveUrl" type="button" class="btn-secondary">Guardar URL y Sincronizar</button>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbyiBa1Kx39Xb92IgLFOVmfVTQX7YcGdWPMQSLL_dJHO79VcAwlCDj93cY9TTB0OnQPT/exec";
+    const STORAGE_KEY = "control_financiero_v2_url";
+
+    const apiInput = document.getElementById("apiUrl");
+    const periodoInput = document.getElementById("periodo");
+    const fechaInput = document.getElementById("fecha");
+
+    let ultimoEstado = null;
+    let mostrarTodosFijos = false;
+    let mostrarTodosMovs = false;
+
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+    const dd = String(hoy.getDate()).padStart(2, "0");
+
+    periodoInput.value = `${yyyy}-${mm}`;
+    fechaInput.value = `${yyyy}-${mm}-${dd}`;
+
+    const savedUrl = localStorage.getItem(STORAGE_KEY);
+    apiInput.value = savedUrl || DEFAULT_URL;
+
+    function fmtMoney(n) {
+      const num = Number(n) || 0;
+      return `S/ ${num.toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-quick");
+        const tipoEl = document.getElementById("tipo");
+        const conceptoEl = document.getElementById("concepto");
+        const montoEl = document.getElementById("monto");
+        const catEl = document.getElementById("categoria");
+        const metEl = document.getElementById("metodo_pago");
+
+        if (key === "glp") {
+          tipoEl.value = "Gasto";
+          conceptoEl.value = "GLP";
+          catEl.value = "Combustible (GLP / Gas.)";
+          metEl.value = "Efectivo";
+          montoEl.value = "30";
+        } else if (key === "gas") {
+          tipoEl.value = "Gasto";
+          conceptoEl.value = "Gasolina";
+          catEl.value = "Combustible (GLP / Gas.)";
+          metEl.value = "Efectivo";
+          montoEl.value = "20";
+        } else if (key === "indrive") {
+          tipoEl.value = "Ingreso";
+          conceptoEl.value = "Indrive";
+          catEl.value = "Taxi Aplicativo";
+          metEl.value = "Aplicativo";
+          montoEl.value = "";
+        } else if (key === "uber") {
+          tipoEl.value = "Ingreso";
+          conceptoEl.value = "Uber";
+          catEl.value = "Taxi Aplicativo";
+          metEl.value = "Aplicativo";
+          montoEl.value = "";
+        } else if (key === "ahorro") {
+          tipoEl.value = "Ahorro Meta";
+          conceptoEl.value = "Meta de Ahorro";
+          catEl.value = "Meta / Ahorro";
+          metEl.value = "Transferencia";
+          montoEl.value = "";
+        }
+        montoEl.focus();
+      });
+    });
+
+    function cargarDatos() {
+      const url = apiInput.value.trim();
+      const periodo = periodoInput.value || `${yyyy}-${mm}`;
+      if (!url) {
+        document.getElementById("syncStatus").textContent = "Ingresa la URL /exec abajo";
+        return;
+      }
+
+      document.getElementById("syncStatus").textContent = "Sincronizando...";
+      const cbName = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const script = document.createElement("script");
+
+      const timer = setTimeout(() => {
+        cleanup();
+        document.getElementById("syncStatus").textContent = "Tiempo agotado al conectar";
+      }, 12000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function (json) {
+        cleanup();
+        if (!json || !json.ok || !json.data) {
+          document.getElementById("syncStatus").textContent = "Error al leer datos";
+          return;
+        }
+        ultimoEstado = json.data;
+        renderTodo(ultimoEstado);
+        document.getElementById("syncStatus").textContent = `Sincronizado • ${periodo}`;
+      };
+
+      const sep = url.includes("?") ? "&" : "?";
+      script.src = `${url}${sep}periodo=${encodeURIComponent(periodo)}&callback=${cbName}`;
+      script.onerror = function () {
+        cleanup();
+        document.getElementById("syncStatus").textContent = "Error de conexión";
+      };
+      document.body.appendChild(script);
+    }
+
+    function renderTodo(data) {
+      const r = data.resumen || {};
+      document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
+      document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
+      document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
+      document.getElementById("kpiAhorro").textContent = fmtMoney(r.ahorro);
+      document.getElementById("kpiBalance").textContent = fmtMoney(r.balance);
+
+      const fijosAll = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
+      const fijosFiltrados = mostrarTodosFijos
+        ? fijosAll
+        : fijosAll.filter((item) => !item.pagado);
+
+      const fijosBox = document.getElementById("fijosLista");
+      if (!fijosFiltrados.length) {
+        fijosBox.innerHTML = '<div class="empty-note">No hay recurrentes pendientes en este filtro.</div>';
+      } else {
+        fijosBox.innerHTML = fijosFiltrados
+          .map((item) => {
+            const pend = Math.max((Number(item.presupuestado) || 0) - (Number(item.real) || 0), 0);
+            const badgeClass = item.pagado ? "badge-ok" : "badge-pend";
+            const badgeText = item.pagado ? "Pagado" : "Pendiente";
+            return `
+              <div class="row-item">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span>${escapeHtml(item.concepto)}</span>
+                    <span class="badge ${badgeClass}">${badgeText}</span>
+                  </div>
+                  <div class="row-sub">${escapeHtml(item.categoria)} • Ppto ${fmtMoney(item.presupuestado)} / Real ${fmtMoney(item.real)}</div>
+                </div>
+                <div class="row-amt">${fmtMoney(pend)}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const movsAll = Array.isArray(data.ultimosMovimientos) ? data.ultimosMovimientos : [];
+      const movsFiltrados = mostrarTodosMovs ? movsAll : movsAll.slice(0, 5);
+      const movsBox = document.getElementById("movsLista");
+
+      if (!movsFiltrados.length) {
+        movsBox.innerHTML = '<div class="empty-note">Sin movimientos registrados.</div>';
+      } else {
+        movsBox.innerHTML = movsFiltrados
+          .map((m) => {
+            const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
+            const signo = esIngreso ? "+" : "-";
+            const cls = esIngreso ? "pos" : "neg";
+            return `
+              <div class="row-item">
+                <div class="row-main">
+                  <div class="row-title">${escapeHtml(m.concepto)}</div>
+                  <div class="row-sub">${escapeHtml(m.fecha)} • ${escapeHtml(m.categoria)} • ${escapeHtml(m.metodo_pago)}</div>
+                </div>
+                <div class="row-amt ${cls}">${signo}${fmtMoney(m.monto)}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    document.getElementById("btnToggleFijos").addEventListener("click", () => {
+      mostrarTodosFijos = !mostrarTodosFijos;
+      document.getElementById("btnToggleFijos").textContent = mostrarTodosFijos ? "Solo pendientes" : "Ver todos";
+      if (ultimoEstado) renderTodo(ultimoEstado);
+    });
+
+    document.getElementById("btnToggleMovs").addEventListener("click", () => {
+      mostrarTodosMovs = !mostrarTodosMovs;
+      document.getElementById("btnToggleMovs").textContent = mostrarTodosMovs ? "Últimos 5" : "Ver todos";
+      if (ultimoEstado) renderTodo(ultimoEstado);
+    });
+
+    document.getElementById("btnSaveUrl").addEventListener("click", () => {
+      const cleaned = apiInput.value.trim();
+      localStorage.setItem(STORAGE_KEY, cleaned);
+      cargarDatos();
+    });
+
+    periodoInput.addEventListener("change", cargarDatos);
+
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = apiInput.value.trim();
+      const msgBox = document.getElementById("msgBox");
+      const btn = document.getElementById("btnGuardar");
+
+      if (!url) {
+        msgBox.textContent = "Primero guarda la URL /exec de tu Apps Script.";
+        return;
+      }
+
+      btn.disabled = true;
+      msgBox.textContent = "Guardando en Google Sheets...";
+
+      const payload = {
+        fecha: fechaInput.value,
+        tipo: document.getElementById("tipo").value,
+        concepto: document.getElementById("concepto").value.trim(),
+        categoria: document.getElementById("categoria").value,
+        metodo_pago: document.getElementById("metodo_pago").value,
+        monto: Number(document.getElementById("monto").value),
+        estado: "Pagado",
+        observaciones: document.getElementById("observaciones").value.trim()
+      };
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        msgBox.textContent = "Guardado enviado. Actualizando resumen...";
+        document.getElementById("monto").value = "";
+        document.getElementById("observaciones").value = "";
+        setTimeout(cargarDatos, 1500);
+      } catch (err) {
+        msgBox.textContent = "Error al enviar: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>
