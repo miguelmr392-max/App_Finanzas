@@ -589,47 +589,50 @@
       });
     });
 
-    function cargarDatos() {
+    async function cargarDatos() {
       const url = apiInput.value.trim();
       const periodo = periodoInput.value || `${yyyy}-${mm}`;
+      const statusEl = document.getElementById("syncStatus");
+
       if (!url) {
-        document.getElementById("syncStatus").textContent = "Ingresa la URL /exec abajo";
+        statusEl.textContent = "Ingresa la URL /exec abajo";
         return;
       }
 
-      document.getElementById("syncStatus").textContent = "Sincronizando...";
-      const cbName = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-      const script = document.createElement("script");
+      statusEl.textContent = "Sincronizando...";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
 
-      const timer = setTimeout(() => {
-        cleanup();
-        document.getElementById("syncStatus").textContent = "Tiempo agotado al conectar";
-      }, 12000);
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const endpoint = `${url}${sep}periodo=${encodeURIComponent(periodo)}&_t=${Date.now()}`;
+        const res = await fetch(endpoint, {
+          method: "GET",
+          redirect: "follow",
+          signal: controller.signal
+        });
 
-      function cleanup() {
         clearTimeout(timer);
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
 
-      window[cbName] = function (json) {
-        cleanup();
-        if (!json || !json.ok || !json.data) {
-          document.getElementById("syncStatus").textContent = "Error al leer datos";
-          return;
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
         }
+
+        const json = await res.json();
+        if (!json || !json.ok || !json.data) {
+          throw new Error(json && json.error ? json.error : "Respuesta inválida");
+        }
+
         ultimoEstado = json.data;
         renderTodo(ultimoEstado);
-        document.getElementById("syncStatus").textContent = `Sincronizado • ${periodo}`;
-      };
-
-      const sep = url.includes("?") ? "&" : "?";
-      script.src = `${url}${sep}periodo=${encodeURIComponent(periodo)}&callback=${cbName}`;
-      script.onerror = function () {
-        cleanup();
-        document.getElementById("syncStatus").textContent = "Error de conexión";
-      };
-      document.body.appendChild(script);
+        statusEl.textContent = `Sincronizado • ${periodo}`;
+      } catch (err) {
+        clearTimeout(timer);
+        statusEl.textContent =
+          err.name === "AbortError"
+            ? "Tiempo agotado al conectar"
+            : `Error de conexión (${err.message})`;
+      }
     }
 
     function renderTodo(data) {
@@ -752,14 +755,3 @@
         document.getElementById("monto").value = "";
         document.getElementById("observaciones").value = "";
         setTimeout(cargarDatos, 1500);
-      } catch (err) {
-        msgBox.textContent = "Error al enviar: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    cargarDatos();
-  </script>
-</body>
-</html>
