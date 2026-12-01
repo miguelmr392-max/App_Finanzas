@@ -2,236 +2,430 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Control V2" />
-  <meta name="theme-color" content="#4c5c92" />
+  <meta name="theme-color" content="#1e293b" />
   <title>Control Financiero V2</title>
-  <link id="pwaManifest" rel="manifest" />
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --primary: #4c5c92;
-      --primary-dark: #364370;
-      --accent: #006a62;
-      --text: #1e293b;
+      --ink: #0f172a;
       --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #1e293b;
+      --accent: #0f766e;
       --ok-bg: #dcfce7;
-      --ok-txt: #166534;
-      --warn-bg: #fee2e2;
-      --warn-txt: #991b1b;
-      --border: #e2e8f0;
+      --ok-fg: #166534;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --bad-fg: #b91c1c;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       background: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
     }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      padding: calc(env(safe-area-inset-top) + 14px) 16px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+
+    .topbar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 14px 16px;
+      width: 100%;
     }
-    .header-top {
+
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
-    h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
-    input[type="month"] {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 13px;
-      font-weight: 600;
+
+    .brand {
+      min-width: 0;
+      flex: 1 1 180px;
     }
-    .container { padding: 14px; max-width: 640px; margin: 0 auto; }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .month-box {
+      flex: 0 0 auto;
+    }
+
+    input[type="month"] {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      max-width: 100%;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
     }
+
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     .kpi {
       background: var(--card);
-      border-radius: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
       padding: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      min-width: 0;
     }
-    .kpi.full { grid-column: 1 / -1; background: #eef2ff; border-color: #c7d2fe; }
-    .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
-    .pos { color: var(--accent); }
-    .neg { color: var(--warn-txt); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pos { color: #15803d; }
+    .neg { color: #b91c1c; }
+
+    .balance-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .balance-banner .label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e3a8a;
+      text-transform: uppercase;
+    }
+
+    .balance-banner .val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
 
     .card {
       background: var(--card);
-      border-radius: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
       padding: 14px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      min-width: 0;
+      width: 100%;
     }
-    .card-header {
+
+    .card-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 10px;
     }
-    .card h2 { margin: 0; font-size: 15px; color: var(--primary-dark); }
-    .btn-mini {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--primary-dark);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .field { margin-bottom: 10px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 10px 11px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
+
+    .card-title {
+      margin: 0;
       font-size: 15px;
-      background: #fff;
-      color: var(--text);
+      font-weight: 700;
+      color: var(--ink);
     }
-    .quick-chips {
+
+    .btn-mini {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
+
     .chip {
+      background: #f1f5f9;
+      color: #0f172a;
       border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--text);
       border-radius: 999px;
       padding: 6px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.btn-primary {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.btn-primary:disabled { opacity: 0.6; }
 
-    .list-item {
+    .chip:active {
+      background: #e2e8f0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .form-grid.two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #f1f5f9;
-      gap: 8px;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 40px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      height: 42px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .list-item:last-child { border-bottom: none; }
-    .item-title { font-size: 14px; font-weight: 600; }
-    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      margin-left: 4px;
-    }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-txt); }
-    .badge.pend { background: var(--warn-bg); color: var(--warn-txt); }
-    .amount-col { text-align: right; font-weight: 700; font-size: 14px; white-space: nowrap; }
 
-    .config-box { font-size: 12px; color: var(--muted); }
-    .status-msg {
+    .btn-secondary {
       margin-top: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
       font-size: 13px;
       font-weight: 600;
-      min-height: 18px;
+      cursor: pointer;
+    }
+
+    .msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #334155;
+      min-height: 16px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      min-width: 0;
+    }
+
+    .row-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-amt {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    .badge-pend {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+    }
+
+    .empty-note {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 0;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-top">
-      <div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
         <h1>Control Financiero V2</h1>
-        <div class="sub" id="syncStatus">Listo para conectar</div>
+        <div id="syncStatus" class="status">Listo para sincronizar</div>
       </div>
-      <input type="month" id="periodoInput" />
+      <div class="month-box">
+        <input id="periodo" type="month" aria-label="Periodo" />
+      </div>
     </div>
   </header>
 
-  <div class="container">
-    <!-- KPIs -->
-    <div class="kpi-grid">
+  <main class="container">
+    <section class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">Ingresos (Real)</div>
-        <div class="kpi-val pos" id="kpiIngresos">S/ 0.00</div>
+        <div class="kpi-label">Ingresos</div>
+        <div id="kpiIngresos" class="kpi-val pos">S/ 0.00</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Gastos (Real)</div>
-        <div class="kpi-val neg" id="kpiGastos">S/ 0.00</div>
+        <div class="kpi-label">Gastos</div>
+        <div id="kpiGastos" class="kpi-val neg">S/ 0.00</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Combustible (GLP+Gas)</div>
-        <div class="kpi-val" id="kpiCombustible">S/ 0.00</div>
+        <div class="kpi-label">Combustible</div>
+        <div id="kpiCombustible" class="kpi-val">S/ 0.00</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Meta / Ahorro</div>
-        <div class="kpi-val" id="kpiAhorro">S/ 0.00</div>
+        <div id="kpiAhorro" class="kpi-val">S/ 0.00</div>
       </div>
-      <div class="kpi full">
-        <div class="kpi-label">Balance Neto del Periodo</div>
-        <div class="kpi-val" id="kpiBalance">S/ 0.00</div>
-      </div>
-    </div>
+    </section>
 
-    <!-- Registro Rápido -->
-    <div class="card" id="formCard">
-      <div class="card-header">
-        <h2>Registro Rápido</h2>
-        <button type="button" class="btn-mini" onclick="cargarDatos()">↻ Actualizar</button>
+    <section class="balance-banner">
+      <div class="label">Balance Neto</div>
+      <div id="kpiBalance" class="val">S/ 0.00</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Registro Rápido</h2>
       </div>
-      <div class="quick-chips">
-        <button type="button" class="chip" onclick="preset('Gasto', 'GLP', 'Combustible (GLP / Gas.)', 'Efectivo', 30)">+ GLP S/ 30</button>
-        <button type="button" class="chip" onclick="preset('Gasto', 'Gasolina', 'Combustible (GLP / Gas.)', 'Efectivo', 20)">+ Gasolina S/ 20</button>
-        <button type="button" class="chip" onclick="preset('Ingreso', 'Indrive', 'Taxi', 'Aplicativo', '')">+ Indrive</button>
-        <button type="button" class="chip" onclick="preset('Ingreso', 'Uber', 'Taxi', 'Aplicativo', '')">+ Uber</button>
-        <button type="button" class="chip" onclick="preset('Ahorro Meta', 'Meta de Ahorro', 'Meta / Ahorro', 'Transferencia', '')">+ Ahorro Meta</button>
+
+      <div class="chips">
+        <button type="button" class="chip" data-quick="glp">+ GLP S/ 30</button>
+        <button type="button" class="chip" data-quick="gas">+ Gasolina S/ 20</button>
+        <button type="button" class="chip" data-quick="indrive">+ Indrive</button>
+        <button type="button" class="chip" data-quick="uber">+ Uber</button>
+        <button type="button" class="chip" data-quick="ahorro">+ Ahorro Meta</button>
       </div>
 
       <form id="txForm">
-        <div class="row">
+        <div class="form-grid two-col">
           <div class="field">
             <label for="fecha">Fecha</label>
-            <input type="date" id="fecha" required />
+            <input id="fecha" type="date" required />
           </div>
           <div class="field">
             <label for="tipo">Tipo</label>
@@ -241,31 +435,23 @@
               <option value="Ahorro Meta">Ahorro Meta</option>
             </select>
           </div>
-        </div>
-
-        <div class="row">
           <div class="field">
             <label for="concepto">Concepto / Cliente</label>
-            <input type="text" id="concepto" list="catalogoList" placeholder="Ej. Ricaldi, GLP, Menú" required />
-            <datalist id="catalogoList"></datalist>
+            <input id="concepto" type="text" placeholder="Ej. GLP, Indrive, Ricaldi" required />
           </div>
           <div class="field">
             <label for="monto">Monto (S/)</label>
-            <input type="number" id="monto" step="0.01" min="0.01" placeholder="0.00" required />
+            <input id="monto" type="number" step="0.01" min="0.01" placeholder="0.00" required />
           </div>
-        </div>
-
-        <div class="row">
           <div class="field">
             <label for="categoria">Categoría</label>
             <select id="categoria">
-              <option value="Internet">Internet</option>
-              <option value="Taxi">Taxi</option>
               <option value="Combustible (GLP / Gas.)">Combustible (GLP / Gas.)</option>
+              <option value="Taxi Aplicativo">Taxi Aplicativo</option>
+              <option value="Internet">Internet</option>
               <option value="Iker">Iker</option>
               <option value="Internet / Alquiler">Internet / Alquiler</option>
               <option value="Meta / Ahorro">Meta / Ahorro</option>
-              <option value="Alimentación">Alimentación</option>
               <option value="Gastos Hormiga">Gastos Hormiga</option>
               <option value="Otros">Otros</option>
             </select>
@@ -277,220 +463,9 @@
               <option value="Efectivo">Efectivo</option>
               <option value="Transferencia">Transferencia</option>
               <option value="Aplicativo">Aplicativo</option>
-              <option value="Tarjeta de Débito">Tarjeta de Débito</option>
-              <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+              <option value="Débito Automático">Débito Automático</option>
             </select>
           </div>
         </div>
 
-        <div class="field">
-          <label for="observaciones">Observaciones (opcional)</label>
-          <input type="text" id="observaciones" placeholder="Nota breve..." />
-        </div>
-
-        <button type="submit" class="btn-primary" id="btnGuardar">Guardar en Google Sheets</button>
-        <div class="status-msg" id="msgBox"></div>
-      </form>
-    </div>
-
-    <!-- Cobros y Fijos del Mes -->
-    <div class="card">
-      <div class="card-header">
-        <h2>Cobros y Pagos Recurrentes</h2>
-        <span class="item-sub">Toca uno para registrar</span>
-      </div>
-      <div id="fijosLista">Pega tu URL de Apps Script abajo para cargar.</div>
-    </div>
-
-    <!-- Últimos Movimientos -->
-    <div class="card">
-      <h2>Últimos Movimientos</h2>
-      <div id="recientesLista"></div>
-    </div>
-
-    <!-- URL del Web App -->
-    <div class="card config-box">
-      <label for="apiUrl">URL de Implementación (Google Apps Script Web App)</label>
-      <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div style="margin-top:8px; display:flex; gap:8px;">
-        <button type="button" class="chip active" onclick="guardarUrl()">Guardar URL y Sincronizar</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Manifest en memoria para modo app en iPhone
-    const manifestObj = {
-      name: "Control Financiero V2",
-      short_name: "Control V2",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#f4f6fb",
-      theme_color: "#4c5c92"
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
-    document.getElementById("pwaManifest").href = URL.createObjectURL(manifestBlob);
-
-    const STORAGE_KEY = "control_v2_gas_url";
-    const apiInput = document.getElementById("apiUrl");
-    const periodoInput = document.getElementById("periodoInput");
-    const fechaInput = document.getElementById("fecha");
-
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, "0");
-    const dd = String(now.getDate()).padStart(2, "0");
-    periodoInput.value = `${yyyy}-${mm}`;
-    fechaInput.value = `${yyyy}-${mm}-${dd}`;
-
-    apiInput.value = localStorage.getItem(STORAGE_KEY) || "";
-
-    function fmtMoney(n) {
-      const num = Number(n || 0);
-      const sign = num < 0 ? "-" : "";
-      return `${sign}S/ ${Math.abs(num).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-
-    function guardarUrl() {
-      const url = apiInput.value.trim();
-      localStorage.setItem(STORAGE_KEY, url);
-      cargarDatos();
-    }
-
-    function preset(tipo, concepto, categoria, metodo, monto) {
-      document.getElementById("tipo").value = tipo;
-      document.getElementById("concepto").value = concepto;
-      document.getElementById("categoria").value = categoria;
-      document.getElementById("metodo_pago").value = metodo;
-      if (monto !== "") document.getElementById("monto").value = monto;
-      document.getElementById("monto").focus();
-    }
-
-    function quickCobrar(tipo, concepto, categoria, monto) {
-      const metodo = tipo === "Ingreso" ? "Yape / Plin" : "Transferencia";
-      preset(tipo, concepto, categoria, metodo, monto > 0 ? monto : "");
-      document.getElementById("formCard").scrollIntoView({ behavior: "smooth" });
-    }
-
-    async function cargarDatos() {
-      const url = apiInput.value.trim();
-      const periodo = periodoInput.value || `${yyyy}-${mm}`;
-      if (!url) {
-        document.getElementById("syncStatus").textContent = "Configura tu URL abajo";
-        return;
-      }
-
-      document.getElementById("syncStatus").textContent = "Sincronizando...";
-      try {
-        const res = await fetch(`${url}?periodo=${encodeURIComponent(periodo)}`);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "Error al leer datos");
-        renderApp(json.data);
-        document.getElementById("syncStatus").textContent = `Sincronizado • ${periodo}`;
-      } catch (err) {
-        document.getElementById("syncStatus").textContent = "Error de conexión";
-        document.getElementById("fijosLista").innerHTML = `<div class="item-sub">${err.message}</div>`;
-      }
-    }
-
-    function renderApp(data) {
-      const r = data.resumen || {};
-      document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
-      document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
-      document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
-      document.getElementById("kpiAhorro").textContent = fmtMoney(r.ahorro);
-
-      const balEl = document.getElementById("kpiBalance");
-      balEl.textContent = fmtMoney(r.balance);
-      balEl.className = "kpi-val " + (Number(r.balance) >= 0 ? "pos" : "neg");
-
-      const dl = document.getElementById("catalogoList");
-      dl.innerHTML = "";
-      (data.fijosEstado || []).forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item.concepto;
-        dl.appendChild(opt);
-      });
-
-      const fijosEl = document.getElementById("fijosLista");
-      const recurrentes = (data.fijosEstado || []).filter(x => Number(x.presupuestado) > 0);
-      fijosEl.innerHTML = recurrentes.map(item => {
-        const safeConcepto = String(item.concepto).replace(/'/g, "\\'");
-        const safeCat = String(item.categoria).replace(/'/g, "\\'");
-        const montoSugerido = item.diferencia > 0 ? item.diferencia : item.presupuestado;
-        return `
-          <div class="list-item" onclick="quickCobrar('${item.tipo}', '${safeConcepto}', '${safeCat}', ${montoSugerido})">
-            <div>
-              <div class="item-title">${item.concepto} <span class="badge ${item.pagado ? "ok" : "pend"}">${item.pagado ? "Pagado" : "Pendiente"}</span></div>
-              <div class="item-sub">${item.categoria} • Ppto: ${fmtMoney(item.presupuestado)} • Real: ${fmtMoney(item.real)}</div>
-            </div>
-            <div class="amount-col">${fmtMoney(item.diferencia)}</div>
-          </div>
-        `;
-      }).join("") || "<div class='item-sub'>Sin conceptos recurrentes activos.</div>";
-
-      const recEl = document.getElementById("recientesLista");
-      recEl.innerHTML = (data.recientes || []).map(tx => `
-        <div class="list-item">
-          <div>
-            <div class="item-title">${tx.concepto}</div>
-            <div class="item-sub">${tx.fecha} • ${tx.categoria} • ${tx.metodo}</div>
-          </div>
-          <div class="amount-col ${tx.tipo === "Ingreso" ? "pos" : ""}">
-            ${tx.tipo === "Ingreso" ? "+" : "-"}${fmtMoney(tx.monto)}
-          </div>
-        </div>
-      `).join("") || "<div class='item-sub'>Aún no hay movimientos registrados.</div>";
-    }
-
-    document.getElementById("txForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const url = apiInput.value.trim();
-      const msgBox = document.getElementById("msgBox");
-      const btn = document.getElementById("btnGuardar");
-
-      if (!url) {
-        msgBox.textContent = "Primero pega y guarda la URL de tu Google Apps Script.";
-        return;
-      }
-
-      btn.disabled = true;
-      msgBox.textContent = "Guardando en Google Sheets...";
-
-      const payload = {
-        fecha: fechaInput.value,
-        tipo: document.getElementById("tipo").value,
-        concepto: document.getElementById("concepto").value,
-        categoria: document.getElementById("categoria").value,
-        metodo_pago: document.getElementById("metodo_pago").value,
-        monto: Number(document.getElementById("monto").value),
-        estado: "Pagado",
-        observaciones: document.getElementById("observaciones").value
-      };
-
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "No se pudo guardar");
-
-        msgBox.textContent = `Guardado (${json.id})`;
-        document.getElementById("monto").value = "";
-        document.getElementById("observaciones").value = "";
-        if (json.data) renderApp(json.data);
-        else cargarDatos();
-      } catch (err) {
-        msgBox.textContent = "Error: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    periodoInput.addEventListener("change", cargarDatos);
-    cargarDatos();
-  </script>
-</body>
-</html>
+        <div class="field" style
