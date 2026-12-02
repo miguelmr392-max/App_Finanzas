@@ -653,6 +653,76 @@
       margin-right: 4px;
       vertical-align: middle;
     }
+
+    .recs-box {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+
+    .recs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .recs-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rec-item {
+      border-left: 4px solid #0f766e;
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .rec-item.rec-warn {
+      border-left-color: #d97706;
+    }
+
+    .rec-item.rec-alert {
+      border-left-color: #dc2626;
+    }
+
+    .rec-item.rec-good {
+      border-left-color: #15803d;
+    }
+
+    .rec-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .rec-desc {
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.38;
+    }
   </style>
 </head>
 <body>
@@ -877,6 +947,16 @@
         <div class="chart-card">
           <h3 class="chart-title">Gastos por Categoría (en el rango)</h3>
           <div id="graficoCategorias"></div>
+        </div>
+      </div>
+
+      <div class="recs-box">
+        <div class="recs-head">
+          <h3 class="chart-title" style="margin: 0;">Recomendaciones Inteligentes (Reglas)</h3>
+          <span class="recs-badge">Análisis del Rango</span>
+        </div>
+        <div id="recomendacionesLista" class="rec-list">
+          <div class="empty-note">Abre o genera un reporte para ver recomendaciones.</div>
         </div>
       </div>
 
@@ -1400,6 +1480,163 @@
       }
     }
 
+    function generarRecomendaciones(data) {
+      const recs = [];
+      const rg = data.rango || {};
+      const res = data.resumen || {};
+      const fijos = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
+      const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
+
+      const ing = Number(rg.ingresos || 0);
+      const gas = Number(rg.gastos || 0);
+      const comb = Number(rg.combustible || 0);
+      const bal = Number(rg.balance !== undefined ? rg.balance : (ing - gas));
+      const guardaditos = Number(res.ahorro || 0);
+      const saldoCuenta = Number(res.saldoCuentaBcp || 0);
+
+      if (ing === 0 && gas === 0) {
+        recs.push({
+          nivel: "warn",
+          titulo: "Sin movimientos en el rango seleccionado",
+          detalle: "Registra ingresos y gastos del periodo o amplía el rango de meses para evaluar tu margen, combustible y recurrentes."
+        });
+        return recs;
+      }
+
+      if (bal < 0) {
+        const deficit = Math.abs(bal);
+        recs.push({
+          nivel: "alert",
+          titulo: `Déficit en el rango de ${fmtMoney(deficit)}`,
+          detalle: `Tus gastos (${fmtMoney(gas)}) superan tus ingresos (${fmtMoney(ing)}). Prioriza gastos esenciales, frena compras variables y revisa qué categoría se salió del presupuesto.`
+        });
+      } else if (ing > 0 && bal > 0) {
+        const sugeridoAhorro = bal * 0.3;
+        recs.push({
+          nivel: "good",
+          titulo: `Superávit disponible de ${fmtMoney(bal)}`,
+          detalle: `Vas con saldo positivo en el rango. Considera mover cerca de ${fmtMoney(sugeridoAhorro)} (30% del superávit) a Guardaditos o metas y dejar el resto como colchón operativo.`
+        });
+      }
+
+      if (comb > 0) {
+        if (ing > 0) {
+          const pctComb = (comb / ing) * 100;
+          if (pctComb >= 35) {
+            recs.push({
+              nivel: "alert",
+              titulo: `Combustible alto: ${pctComb.toFixed(1)}% de tus ingresos (${fmtMoney(comb)})`,
+              detalle: "El combustible absorbe una proporción elevada de lo ingresado en el rango. Revisa rutas, horarios de mayor demanda y rendimiento entre GLP y gasolina."
+            });
+          } else if (pctComb >= 20) {
+            recs.push({
+              nivel: "warn",
+              titulo: `Combustible moderado: ${pctComb.toFixed(1)}% de tus ingresos (${fmtMoney(comb)})`,
+              detalle: "Mantén un control diario del costo por jornada y separa el combustible del día antes de disponer del efectivo restante."
+            });
+          } else {
+            recs.push({
+              nivel: "good",
+              titulo: `Combustible controlado (${pctComb.toFixed(1)}% de ingresos)`,
+              detalle: `Has gastado ${fmtMoney(comb)} en combustible dentro del rango, en un nivel manejable respecto a tus ingresos.`
+            });
+          }
+        } else {
+          recs.push({
+            nivel: "warn",
+            titulo: `Combustible registrado: ${fmtMoney(comb)} sin ingresos en el rango`,
+            detalle: "Asegúrate de registrar tus ingresos del mismo periodo para medir el margen real de cada jornada."
+          });
+        }
+      }
+
+      let porCerrar = 0;
+      let countPend = 0;
+      fijos.forEach((item) => {
+        if (!item.pagado && item.estado !== "pagado") {
+          const ppto = Number(item.presupuestado || 0);
+          const real = Number(item.real || 0);
+          const pend = item.saldo !== undefined ? Number(item.saldo) : Math.max(ppto - real, 0);
+          if (pend > 0) {
+            porCerrar += pend;
+            countPend += 1;
+          }
+        }
+      });
+
+      if (countPend > 0 && porCerrar > 0) {
+        const nivelFijos = saldoCuenta < porCerrar ? "alert" : "warn";
+        const extraSaldo = saldoCuenta < porCerrar
+          ? ` Tu saldo en cuenta actual (${fmtMoney(saldoCuenta)}) no cubre todo lo pendiente; evita comprometer ese monto en gastos variables.`
+          : ` Tu saldo en cuenta actual (${fmtMoney(saldoCuenta)}) cubre lo pendiente si evitas gastos extra.`;
+        recs.push({
+          nivel: nivelFijos,
+          titulo: `${countPend} recurrente(s) por cerrar (${fmtMoney(porCerrar)})`,
+          detalle: `Aún falta completar ${fmtMoney(porCerrar)} en conceptos fijos/recurrentes.${extraSaldo}`
+        });
+      }
+
+      const topGastoCat = cats.find((c) => {
+        const g = Number(c.gastos || 0);
+        const nombre = String(c.categoria || "").toLowerCase();
+        return g > 0 && !nombre.includes("combustible") && !nombre.includes("glp") && !nombre.includes("gasolina");
+      });
+
+      if (topGastoCat && gas > 0) {
+        const gCat = Number(topGastoCat.gastos || 0);
+        const pctCat = (gCat / gas) * 100;
+        if (pctCat >= 30) {
+          recs.push({
+            nivel: "warn",
+            titulo: `"${topGastoCat.categoria}" concentra ${pctCat.toFixed(1)}% de tus gastos`,
+            detalle: `Suma ${fmtMoney(gCat)} en el rango. Revisa si hay gastos hormiga o pagos repetitivos que puedas acotar esta semana.`
+          });
+        }
+      }
+
+      if (guardaditos === 0) {
+        recs.push({
+          nivel: "warn",
+          titulo: "Sin saldo acumulado en Guardaditos BCP",
+          detalle: "Apartar aunque sea montos pequeños constantes (por ejemplo S/ 10 o S/ 15 por día bueno) crea respaldo ante imprevistos."
+        });
+      } else {
+        recs.push({
+          nivel: "good",
+          titulo: `Respaldo en Guardaditos BCP: ${fmtMoney(guardaditos)}`,
+          detalle: "Mantén este fondo separado del gasto diario para emergencias o metas definidas."
+        });
+      }
+
+      return recs.slice(0, 5);
+    }
+
+    function renderRecomendaciones(data) {
+      const box = document.getElementById("recomendacionesLista");
+      if (!box) return;
+      const lista = generarRecomendaciones(data);
+      if (!lista.length) {
+        box.innerHTML = '<div class="empty-note">Sin recomendaciones disponibles para este rango.</div>';
+        return;
+      }
+
+      box.innerHTML = lista
+        .map((r) => {
+          const cls = r.nivel === "alert"
+            ? "rec-alert"
+            : r.nivel === "warn"
+              ? "rec-warn"
+              : "rec-good";
+          return `
+            <div class="rec-item ${cls}">
+              <div class="rec-title">${escapeHtml(r.titulo)}</div>
+              <div class="rec-desc">${escapeHtml(r.detalle)}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
     function renderReporteRango(data) {
       const rg = data.rango || {};
       const balNum = Number(rg.balance || 0);
@@ -1418,6 +1655,7 @@
       const meses = Array.isArray(data.comparativaMensual) ? data.comparativaMensual : [];
       const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
       renderGraficosReporte(meses, cats);
+      renderRecomendaciones(data);
 
       const compBox = document.getElementById("comparativaLista");
       if (!meses.length) {
