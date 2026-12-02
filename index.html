@@ -94,6 +94,14 @@
       max-width: 100%;
     }
 
+    .card input[type="month"] {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      height: 40px;
+      width: 100%;
+    }
+
     .container {
       max-width: 780px;
       margin: 0 auto;
@@ -172,6 +180,15 @@
       font-size: 15px;
       font-weight: 700;
       color: var(--ink);
+    }
+
+    .sub-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 8px 0 6px;
     }
 
     .edit-banner {
@@ -638,6 +655,47 @@
 
     <section class="card">
       <div class="card-head">
+        <h2 class="card-title">Reporte por Mes o Rango</h2>
+        <div class="filter-group">
+          <button id="btnRangoMesActual" type="button" class="btn-mini">Mes seleccionado</button>
+          <button id="btnRangoPilotoEnero" type="button" class="btn-mini">2026-12 a 2027-01</button>
+        </div>
+      </div>
+
+      <div class="form-grid two-col" style="margin-bottom: 10px;">
+        <div class="field">
+          <label for="rangoDesde">Desde (Mes)</label>
+          <input id="rangoDesde" type="month" aria-label="Desde mes" />
+        </div>
+        <div class="field">
+          <label for="rangoHasta">Hasta (Mes)</label>
+          <input id="rangoHasta" type="month" aria-label="Hasta mes" />
+        </div>
+      </div>
+
+      <div id="rangoResumen" class="summary-strip">
+        <span class="summary-pill">Ingresos rango: S/ 0.00</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Gastos rango: S/ 0.00</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Combustible rango: S/ 0.00</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Balance rango: S/ 0.00</span>
+      </div>
+
+      <div class="sub-heading">Comparativa Mes a Mes</div>
+      <div id="comparativaLista" class="list" style="margin-bottom: 10px;">
+        <div class="empty-note">Sin historial mensual aún.</div>
+      </div>
+
+      <div class="sub-heading">Desglose por Categoría (en el rango)</div>
+      <div id="categoriasRangoLista" class="list">
+        <div class="empty-note">Sin categorías en el rango seleccionado.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
         <h2 class="card-title">Recurrentes del Mes</h2>
         <div class="filter-group">
           <button type="button" class="btn-mini active" data-fijo-filter="activos">Pendientes</button>
@@ -685,6 +743,8 @@
 
     const apiInput = document.getElementById("apiUrl");
     const periodoInput = document.getElementById("periodo");
+    const rangoDesdeInput = document.getElementById("rangoDesde");
+    const rangoHastaInput = document.getElementById("rangoHasta");
     const fechaInput = document.getElementById("fecha");
     const editIdInput = document.getElementById("editId");
     const btnEliminar = document.getElementById("btnEliminar");
@@ -700,6 +760,8 @@
     const dd = String(hoy.getDate()).padStart(2, "0");
 
     periodoInput.value = `${yyyy}-${mm}`;
+    rangoDesdeInput.value = `${yyyy}-${mm}`;
+    rangoHastaInput.value = `${yyyy}-${mm}`;
     fechaInput.value = `${yyyy}-${mm}-${dd}`;
 
     const savedUrl = localStorage.getItem(STORAGE_KEY);
@@ -972,6 +1034,16 @@
     async function cargarDatos() {
       const url = apiInput.value.trim();
       const periodo = periodoInput.value || `${yyyy}-${mm}`;
+      let desde = rangoDesdeInput.value || periodo;
+      let hasta = rangoHastaInput.value || periodo;
+      if (desde > hasta) {
+        const tmp = desde;
+        desde = hasta;
+        hasta = tmp;
+        rangoDesdeInput.value = desde;
+        rangoHastaInput.value = hasta;
+      }
+
       const statusEl = document.getElementById("syncStatus");
 
       if (!url) {
@@ -985,7 +1057,7 @@
 
       try {
         const sep = url.includes("?") ? "&" : "?";
-        const endpoint = `${url}${sep}periodo=${encodeURIComponent(periodo)}&_t=${Date.now()}`;
+        const endpoint = `${url}${sep}periodo=${encodeURIComponent(periodo)}&desde=${encodeURIComponent(desde)}&hasta=${encodeURIComponent(hasta)}&_t=${Date.now()}`;
         const res = await fetch(endpoint, {
           method: "GET",
           redirect: "follow",
@@ -1044,6 +1116,72 @@
       `;
     }
 
+    function renderReporteRango(data) {
+      const rg = data.rango || {};
+      const balNum = Number(rg.balance || 0);
+      const balCls = balNum >= 0 ? "pos" : "neg";
+
+      document.getElementById("rangoResumen").innerHTML = `
+        <span class="summary-pill">Ingresos rango: <strong class="pos">${fmtMoney(rg.ingresos)}</strong></span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Gastos rango: <strong class="neg">${fmtMoney(rg.gastos)}</strong></span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Combustible: <strong>${fmtMoney(rg.combustible)}</strong></span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Balance: <strong class="${balCls}">${fmtMoney(balNum)}</strong></span>
+      `;
+
+      const meses = Array.isArray(data.comparativaMensual) ? data.comparativaMensual : [];
+      const compBox = document.getElementById("comparativaLista");
+      if (!meses.length) {
+        compBox.innerHTML = '<div class="empty-note">Sin historial mensual aún.</div>';
+      } else {
+        compBox.innerHTML = meses
+          .map((m) => {
+            const mBal = Number(m.balance || 0);
+            const mCls = mBal >= 0 ? "pos" : "neg";
+            return `
+              <div class="row-item">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span>Mes ${escapeHtml(m.periodo)}</span>
+                    <span class="badge badge-abono">${Number(m.movimientos || 0)} mov.</span>
+                  </div>
+                  <div class="row-sub">Ingresos ${fmtMoney(m.ingresos)} • Gastos ${fmtMoney(m.gastos)} • Combustible ${fmtMoney(m.combustible)}</div>
+                </div>
+                <div class="row-right">
+                  <div class="row-amt ${mCls}">${fmtMoney(mBal)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
+      const catBox = document.getElementById("categoriasRangoLista");
+      if (!cats.length) {
+        catBox.innerHTML = '<div class="empty-note">Sin categorías en el rango seleccionado.</div>';
+      } else {
+        catBox.innerHTML = cats
+          .map((c) => {
+            const montoRef = Number(c.gastos || 0) > 0 ? Number(c.gastos || 0) : Number(c.ingresos || 0);
+            return `
+              <div class="row-item">
+                <div class="row-main">
+                  <div class="row-title">${escapeHtml(c.categoria)}</div>
+                  <div class="row-sub">Ingresos ${fmtMoney(c.ingresos)} • Gastos ${fmtMoney(c.gastos)}</div>
+                </div>
+                <div class="row-right">
+                  <div class="row-amt">${fmtMoney(montoRef)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
     function renderTodo(data) {
       const r = data.resumen || {};
       const saldoCuentaBcp = Number(r.saldoCuentaBcp !== undefined ? r.saldoCuentaBcp : SALDO_CUENTA_BASE) || 0;
@@ -1057,6 +1195,8 @@
       document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
       document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
       document.getElementById("kpiBalance").textContent = fmtMoney(r.balance);
+
+      renderReporteRango(data);
 
       const fijosAll = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
       renderFijosResumen(fijosAll);
@@ -1168,6 +1308,19 @@
       if (ultimoEstado) renderTodo(ultimoEstado);
     });
 
+    document.getElementById("btnRangoMesActual").addEventListener("click", () => {
+      const actual = periodoInput.value || `${yyyy}-${mm}`;
+      rangoDesdeInput.value = actual;
+      rangoHastaInput.value = actual;
+      cargarDatos();
+    });
+
+    document.getElementById("btnRangoPilotoEnero").addEventListener("click", () => {
+      rangoDesdeInput.value = "2026-12";
+      rangoHastaInput.value = "2027-01";
+      cargarDatos();
+    });
+
     document.getElementById("btnSaveUrl").addEventListener("click", () => {
       const cleaned = apiInput.value.trim();
       localStorage.setItem(STORAGE_KEY, cleaned);
@@ -1176,7 +1329,21 @@
 
     document.getElementById("btnRetryQueue").addEventListener("click", reenviarCola);
 
-    periodoInput.addEventListener("change", cargarDatos);
+    periodoInput.addEventListener("change", () => {
+      if (!rangoDesdeInput.dataset.manual) rangoDesdeInput.value = periodoInput.value;
+      if (!rangoHastaInput.dataset.manual) rangoHastaInput.value = periodoInput.value;
+      cargarDatos();
+    });
+
+    rangoDesdeInput.addEventListener("change", () => {
+      rangoDesdeInput.dataset.manual = "1";
+      cargarDatos();
+    });
+
+    rangoHastaInput.addEventListener("change", () => {
+      rangoHastaInput.dataset.manual = "1";
+      cargarDatos();
+    });
 
     document.getElementById("txForm").addEventListener("submit", async (e) => {
       e.preventDefault();
