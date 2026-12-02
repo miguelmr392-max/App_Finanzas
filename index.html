@@ -608,6 +608,7 @@
               <option value="Yape / Plin">Yape / Plin</option>
               <option value="Efectivo">Efectivo</option>
               <option value="Transferencia">Transferencia</option>
+              <option value="Guardaditos BCP">Guardaditos BCP</option>
               <option value="Aplicativo">Aplicativo</option>
               <option value="Débito Automático">Débito Automático</option>
             </select>
@@ -1027,10 +1028,11 @@
 
     function renderTodo(data) {
       const r = data.resumen || {};
+      const saldoCuentaBcp = Number(r.saldoCuentaBcp !== undefined ? r.saldoCuentaBcp : SALDO_CUENTA_BASE) || 0;
       const guardaditosBcp = Number(r.ahorro) || 0;
-      const totalSumado = SALDO_CUENTA_BASE + guardaditosBcp;
+      const totalSumado = Number(r.totalSumadoBcp !== undefined ? r.totalSumadoBcp : (saldoCuentaBcp + guardaditosBcp)) || 0;
 
-      document.getElementById("kpiSaldoCuenta").textContent = fmtMoney(SALDO_CUENTA_BASE);
+      document.getElementById("kpiSaldoCuenta").textContent = fmtMoney(saldoCuentaBcp);
       document.getElementById("kpiAhorro").textContent = fmtMoney(guardaditosBcp);
       document.getElementById("kpiTotalBcp").textContent = fmtMoney(totalSumado);
       document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
