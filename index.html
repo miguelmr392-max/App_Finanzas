@@ -80,8 +80,27 @@
       text-overflow: ellipsis;
     }
 
-    .month-box {
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex: 0 0 auto;
+    }
+
+    .btn-reporte {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-reporte:active {
+      opacity: 0.9;
     }
 
     input[type="month"] {
@@ -94,7 +113,7 @@
       max-width: 100%;
     }
 
-    .card input[type="month"] {
+    .modal-backdrop input[type="month"] {
       background: #ffffff;
       color: var(--ink);
       border: 1px solid #cbd5e1;
@@ -188,7 +207,7 @@
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      margin: 8px 0 6px;
+      margin: 12px 0 6px;
     }
 
     .edit-banner {
@@ -519,6 +538,121 @@
       color: var(--muted);
       padding: 4px 0;
     }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 14px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 18px auto;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.32);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn-close {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .chart-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      min-width: 0;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -528,7 +662,8 @@
         <h1>Control Financiero V2</h1>
         <div id="syncStatus" class="status">Listo para sincronizar</div>
       </div>
-      <div class="month-box">
+      <div class="header-controls">
+        <button id="btnAbrirReporte" type="button" class="btn-reporte">Reporte</button>
         <input id="periodo" type="month" aria-label="Periodo" />
       </div>
     </div>
@@ -655,47 +790,6 @@
 
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">Reporte por Mes o Rango</h2>
-        <div class="filter-group">
-          <button id="btnRangoMesActual" type="button" class="btn-mini">Mes seleccionado</button>
-          <button id="btnRangoPilotoEnero" type="button" class="btn-mini">2026-12 a 2027-01</button>
-        </div>
-      </div>
-
-      <div class="form-grid two-col" style="margin-bottom: 10px;">
-        <div class="field">
-          <label for="rangoDesde">Desde (Mes)</label>
-          <input id="rangoDesde" type="month" aria-label="Desde mes" />
-        </div>
-        <div class="field">
-          <label for="rangoHasta">Hasta (Mes)</label>
-          <input id="rangoHasta" type="month" aria-label="Hasta mes" />
-        </div>
-      </div>
-
-      <div id="rangoResumen" class="summary-strip">
-        <span class="summary-pill">Ingresos rango: S/ 0.00</span>
-        <span class="summary-pill">•</span>
-        <span class="summary-pill">Gastos rango: S/ 0.00</span>
-        <span class="summary-pill">•</span>
-        <span class="summary-pill">Combustible rango: S/ 0.00</span>
-        <span class="summary-pill">•</span>
-        <span class="summary-pill">Balance rango: S/ 0.00</span>
-      </div>
-
-      <div class="sub-heading">Comparativa Mes a Mes</div>
-      <div id="comparativaLista" class="list" style="margin-bottom: 10px;">
-        <div class="empty-note">Sin historial mensual aún.</div>
-      </div>
-
-      <div class="sub-heading">Desglose por Categoría (en el rango)</div>
-      <div id="categoriasRangoLista" class="list">
-        <div class="empty-note">Sin categorías en el rango seleccionado.</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
         <h2 class="card-title">Recurrentes del Mes</h2>
         <div class="filter-group">
           <button type="button" class="btn-mini active" data-fijo-filter="activos">Pendientes</button>
@@ -735,6 +829,69 @@
     </section>
   </main>
 
+  <div id="reporteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reporteModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="reporteModalTitle" class="modal-title">Reporte por Mes o Rango</h2>
+        <button id="btnCerrarReporte" type="button" class="btn-close">Cerrar</button>
+      </div>
+
+      <div class="form-grid two-col">
+        <div class="field">
+          <label for="rangoDesde">Desde (Mes)</label>
+          <input id="rangoDesde" type="month" aria-label="Desde mes" />
+        </div>
+        <div class="field">
+          <label for="rangoHasta">Hasta (Mes)</label>
+          <input id="rangoHasta" type="month" aria-label="Hasta mes" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnGenerarReporte" type="button" class="btn-mini active">Ver reporte</button>
+        <button id="btnRangoMesActual" type="button" class="btn-mini">Mes seleccionado</button>
+        <button id="btnRangoPilotoEnero" type="button" class="btn-mini">2026-12 a 2027-01</button>
+      </div>
+
+      <div id="reporteEstadoMsg" class="msg" style="margin-top: 0; margin-bottom: 6px;"></div>
+
+      <div id="rangoResumen" class="summary-strip">
+        <span class="summary-pill">Ingresos rango: S/ 0.00</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Gastos rango: S/ 0.00</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Combustible: S/ 0.00</span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Balance: S/ 0.00</span>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 class="chart-title">Ingresos vs. Gastos por Mes</h3>
+          <div id="graficoMensual"></div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:#15803d;"></i>Ingresos</span>
+            <span><i class="legend-dot" style="background:#dc2626;"></i>Gastos</span>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Gastos por Categoría (en el rango)</h3>
+          <div id="graficoCategorias"></div>
+        </div>
+      </div>
+
+      <div class="sub-heading">Comparativa Mes a Mes</div>
+      <div id="comparativaLista" class="list">
+        <div class="empty-note">Selecciona un rango y pulsa "Ver reporte".</div>
+      </div>
+
+      <div class="sub-heading">Desglose por Categoría (en el rango)</div>
+      <div id="categoriasRangoLista" class="list">
+        <div class="empty-note">Sin categorías mostradas aún.</div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbyiBa1Kx39Xb92IgLFOVmfVTQX7YcGdWPMQSLL_dJHO79VcAwlCDj93cY9TTB0OnQPT/exec";
     const STORAGE_KEY = "control_financiero_v2_url";
@@ -743,6 +900,7 @@
 
     const apiInput = document.getElementById("apiUrl");
     const periodoInput = document.getElementById("periodo");
+    const reporteModal = document.getElementById("reporteModal");
     const rangoDesdeInput = document.getElementById("rangoDesde");
     const rangoHastaInput = document.getElementById("rangoHasta");
     const fechaInput = document.getElementById("fecha");
@@ -795,6 +953,37 @@
         selectEl.value = valor;
       }
     }
+
+    function abrirModalReporte() {
+      if (!rangoDesdeInput.dataset.manual) {
+        rangoDesdeInput.value = periodoInput.value || `${yyyy}-${mm}`;
+      }
+      if (!rangoHastaInput.dataset.manual) {
+        rangoHastaInput.value = periodoInput.value || `${yyyy}-${mm}`;
+      }
+      reporteModal.classList.add("open");
+      if (ultimoEstado) {
+        renderReporteRango(ultimoEstado);
+      }
+      cargarDatos({ showReporteStatus: true });
+    }
+
+    function cerrarModalReporte() {
+      reporteModal.classList.remove("open");
+    }
+
+    document.getElementById("btnAbrirReporte").addEventListener("click", abrirModalReporte);
+    document.getElementById("btnCerrarReporte").addEventListener("click", cerrarModalReporte);
+
+    reporteModal.addEventListener("click", (e) => {
+      if (e.target === reporteModal) cerrarModalReporte();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && reporteModal.classList.contains("open")) {
+        cerrarModalReporte();
+      }
+    });
 
     tipoSelect.addEventListener("change", () => {
       if (tipoSelect.value === "Retiro de Guardaditos") {
@@ -1031,7 +1220,7 @@
       });
     });
 
-    async function cargarDatos() {
+    async function cargarDatos(opts = {}) {
       const url = apiInput.value.trim();
       const periodo = periodoInput.value || `${yyyy}-${mm}`;
       let desde = rangoDesdeInput.value || periodo;
@@ -1045,6 +1234,7 @@
       }
 
       const statusEl = document.getElementById("syncStatus");
+      const repMsg = document.getElementById("reporteEstadoMsg");
 
       if (!url) {
         statusEl.textContent = "Ingresa la URL /exec abajo";
@@ -1052,6 +1242,10 @@
       }
 
       statusEl.textContent = "Sincronizando...";
+      if (opts.showReporteStatus && repMsg) {
+        repMsg.textContent = `Consultando rango ${desde} a ${hasta}...`;
+      }
+
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
 
@@ -1078,12 +1272,18 @@
         ultimoEstado = json.data;
         renderTodo(ultimoEstado);
         statusEl.textContent = `Sincronizado • ${periodo}`;
+        if (repMsg) {
+          repMsg.textContent = `Rango mostrado: ${desde} a ${hasta}`;
+        }
       } catch (err) {
         clearTimeout(timer);
-        statusEl.textContent =
-          err.name === "AbortError"
-            ? "Tiempo agotado al conectar"
-            : `Error de conexión (${err.message})`;
+        const errTxt = err.name === "AbortError"
+          ? "Tiempo agotado al conectar"
+          : `Error de conexión (${err.message})`;
+        statusEl.textContent = errTxt;
+        if (repMsg) {
+          repMsg.textContent = errTxt;
+        }
       }
     }
 
@@ -1116,6 +1316,90 @@
       `;
     }
 
+    function renderGraficosReporte(meses, cats) {
+      const boxMensual = document.getElementById("graficoMensual");
+      if (!meses.length) {
+        boxMensual.innerHTML = '<div class="empty-note">Sin datos mensuales para graficar.</div>';
+      } else {
+        const maxVal = Math.max(
+          1,
+          ...meses.map((m) => Math.max(Number(m.ingresos || 0), Number(m.gastos || 0)))
+        );
+        const w = 300;
+        const h = 155;
+        const baseY = 125;
+        const maxBarH = 95;
+        const colW = Math.min(64, Math.max(36, Math.floor((w - 24) / meses.length)));
+        const gap = 14;
+        const totalW = Math.max(w, meses.length * (colW + gap) + 20);
+
+        const barrasSvg = meses.map((m, i) => {
+          const ing = Number(m.ingresos || 0);
+          const gas = Number(m.gastos || 0);
+          const hIng = Math.round((ing / maxVal) * maxBarH);
+          const hGas = Math.round((gas / maxVal) * maxBarH);
+          const x = 14 + i * (colW + gap);
+          const halfW = Math.max(10, Math.floor((colW - 6) / 2));
+          const yIng = baseY - hIng;
+          const yGas = baseY - hGas;
+
+          return `
+            <rect x="${x}" y="${yIng}" width="${halfW}" height="${hIng}" rx="3" fill="#15803d">
+              <title>${escapeHtml(m.periodo)} Ingresos: ${fmtMoney(ing)}</title>
+            </rect>
+            <rect x="${x + halfW + 4}" y="${yGas}" width="${halfW}" height="${hGas}" rx="3" fill="#dc2626">
+              <title>${escapeHtml(m.periodo)} Gastos: ${fmtMoney(gas)}</title>
+            </rect>
+            <text x="${x + colW / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" fill="#475569">${escapeHtml(m.periodo)}</text>
+          `;
+        }).join("");
+
+        boxMensual.innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 ${totalW} ${h}" role="img" aria-label="Gráfico de ingresos y gastos por mes">
+            <line x1="8" y1="${baseY}" x2="${totalW - 8}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1" />
+            ${barrasSvg}
+          </svg>
+        `;
+      }
+
+      const boxCats = document.getElementById("graficoCategorias");
+      const topCats = (cats || [])
+        .map((c) => ({ categoria: c.categoria, valor: Number(c.gastos || 0) }))
+        .filter((c) => c.valor > 0)
+        .slice(0, 6);
+
+      if (!topCats.length) {
+        boxCats.innerHTML = '<div class="empty-note">Sin gastos por categoría en este rango.</div>';
+      } else {
+        const maxCat = Math.max(1, ...topCats.map((c) => c.valor));
+        const palette = ["#0f766e", "#1d4ed8", "#d97706", "#7c3aed", "#db2777", "#475569"];
+        const rowH = 24;
+        const chartH = topCats.length * rowH + 8;
+
+        const filasSvg = topCats.map((c, idx) => {
+          const y = idx * rowH + 4;
+          const pct = Math.max(4, Math.round((c.valor / maxCat) * 100));
+          const color = palette[idx % palette.length];
+          const labelCorto = String(c.categoria || "").length > 16
+            ? String(c.categoria).slice(0, 15) + "…"
+            : String(c.categoria || "");
+
+          return `
+            <text x="0" y="${y + 12}" font-size="10.5" fill="#1e293b">${escapeHtml(labelCorto)}</text>
+            <rect x="105" y="${y + 2}" width="115" height="12" rx="4" fill="#e2e8f0" />
+            <rect x="105" y="${y + 2}" width="${Math.round((pct / 100) * 115)}" height="12" rx="4" fill="${color}" />
+            <text x="296" y="${y + 12}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f172a">${fmtMoney(c.valor)}</text>
+          `;
+        }).join("");
+
+        boxCats.innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 300 ${chartH}" role="img" aria-label="Gráfico de gastos por categoría">
+            ${filasSvg}
+          </svg>
+        `;
+      }
+    }
+
     function renderReporteRango(data) {
       const rg = data.rango || {};
       const balNum = Number(rg.balance || 0);
@@ -1132,6 +1416,9 @@
       `;
 
       const meses = Array.isArray(data.comparativaMensual) ? data.comparativaMensual : [];
+      const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
+      renderGraficosReporte(meses, cats);
+
       const compBox = document.getElementById("comparativaLista");
       if (!meses.length) {
         compBox.innerHTML = '<div class="empty-note">Sin historial mensual aún.</div>';
@@ -1158,7 +1445,6 @@
           .join("");
       }
 
-      const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
       const catBox = document.getElementById("categoriasRangoLista");
       if (!cats.length) {
         catBox.innerHTML = '<div class="empty-note">Sin categorías en el rango seleccionado.</div>';
@@ -1308,17 +1594,25 @@
       if (ultimoEstado) renderTodo(ultimoEstado);
     });
 
+    document.getElementById("btnGenerarReporte").addEventListener("click", () => {
+      cargarDatos({ showReporteStatus: true });
+    });
+
     document.getElementById("btnRangoMesActual").addEventListener("click", () => {
       const actual = periodoInput.value || `${yyyy}-${mm}`;
+      rangoDesdeInput.dataset.manual = "1";
+      rangoHastaInput.dataset.manual = "1";
       rangoDesdeInput.value = actual;
       rangoHastaInput.value = actual;
-      cargarDatos();
+      cargarDatos({ showReporteStatus: true });
     });
 
     document.getElementById("btnRangoPilotoEnero").addEventListener("click", () => {
+      rangoDesdeInput.dataset.manual = "1";
+      rangoHastaInput.dataset.manual = "1";
       rangoDesdeInput.value = "2026-12";
       rangoHastaInput.value = "2027-01";
-      cargarDatos();
+      cargarDatos({ showReporteStatus: true });
     });
 
     document.getElementById("btnSaveUrl").addEventListener("click", () => {
@@ -1337,12 +1631,12 @@
 
     rangoDesdeInput.addEventListener("change", () => {
       rangoDesdeInput.dataset.manual = "1";
-      cargarDatos();
+      cargarDatos({ showReporteStatus: true });
     });
 
     rangoHastaInput.addEventListener("change", () => {
       rangoHastaInput.dataset.manual = "1";
-      cargarDatos();
+      cargarDatos({ showReporteStatus: true });
     });
 
     document.getElementById("txForm").addEventListener("submit", async (e) => {
