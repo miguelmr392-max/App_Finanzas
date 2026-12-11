@@ -277,6 +277,15 @@
       font-weight: 800;
       color: var(--ink);
       letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ico-svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
     }
 
     .sub-heading {
@@ -348,6 +357,41 @@
     }
 
     .summary-pill {
+      font-weight: 600;
+    }
+
+    .ratio-wrap {
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .ratio-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .ratio-fill-ing {
+      height: 100%;
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-fill-gas {
+      height: 100%;
+      background: #dc2626;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
       font-weight: 600;
     }
 
@@ -582,6 +626,28 @@
       min-width: 0;
     }
 
+    .mov-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .mov-icon.ing {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .mov-icon.gas {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
     .row-main {
       min-width: 0;
       flex: 1;
@@ -649,7 +715,6 @@
       padding: 6px 2px;
     }
 
-    /* Botón flotante + para ir directo a Registro Rápido */
     .fab-add {
       position: fixed;
       right: 18px;
@@ -895,10 +960,23 @@
       </div>
     </section>
 
-    <div class="summary-strip" style="margin-bottom: 0;">
-      <span class="summary-pill">Balance del mes: <strong id="kpiBalance">S/ 0.00</strong></span>
-      <span class="summary-pill">•</span>
-      <span class="summary-pill">Combustible: <strong id="kpiCombustible">S/ 0.00</strong></span>
+    <!-- Franja de balance, combustible y gráfico visual de proporción -->
+    <div class="summary-strip" style="margin-bottom: 0; flex-direction: column; align-items: stretch; gap: 7px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+        <span class="summary-pill">Balance del mes: <strong id="kpiBalance">S/ 0.00</strong></span>
+        <span class="summary-pill">•</span>
+        <span class="summary-pill">Combustible: <strong id="kpiCombustible">S/ 0.00</strong></span>
+      </div>
+      <div class="ratio-wrap">
+        <div class="ratio-bar" aria-label="Proporción ingresos vs gastos del mes">
+          <div id="barRatioIng" class="ratio-fill-ing" style="width: 50%;"></div>
+          <div id="barRatioGas" class="ratio-fill-gas" style="width: 50%;"></div>
+        </div>
+        <div class="ratio-meta">
+          <span id="txtRatioIng">Ingresos: 0%</span>
+          <span id="txtRatioGas">Gastos: 0%</span>
+        </div>
+      </div>
     </div>
 
     <!-- Segundo plano: Saldo en caja y Guardaditos ocultos por defecto -->
@@ -921,7 +999,10 @@
 
     <section id="registroCard" class="card">
       <div class="card-head">
-        <h2 id="formTitle" class="card-title">Registro Rápido</h2>
+        <h2 id="formTitle" class="card-title">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Registro Rápido</span>
+        </h2>
       </div>
 
       <div id="editBanner" class="edit-banner">
@@ -936,6 +1017,9 @@
         <button type="button" class="chip" data-quick="uber">+ Uber</button>
         <button type="button" class="chip" data-quick="ahorro">+ Guardaditos</button>
         <button type="button" class="chip" data-quick="retiro_guardaditos">- Retiro Guardaditos</button>
+        <button type="button" class="chip" data-quick="menu">- Menú S/ 15</button>
+        <button type="button" class="chip" data-quick="cobro_yape">+ Cobro Yape</button>
+        <button type="button" class="chip" data-quick="peaje_lavado">- Peaje / Lavado</button>
       </div>
 
       <form id="txForm">
@@ -1012,7 +1096,10 @@
 
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">Recurrentes del Mes</h2>
+        <h2 class="card-title">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Recurrentes del Mes</span>
+        </h2>
         <div class="filter-group">
           <button type="button" class="btn-mini active" data-fijo-filter="activos">Pendientes</button>
           <button type="button" class="btn-mini" data-fijo-filter="abonados">Abonados</button>
@@ -1031,7 +1118,10 @@
 
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">Últimos Movimientos</h2>
+        <h2 class="card-title">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          <span>Últimos Movimientos</span>
+        </h2>
         <button id="btnToggleMovs" type="button" class="btn-mini">Ver todos</button>
       </div>
       <div id="movsLista" class="list">
@@ -1173,6 +1263,29 @@
         .replace(/"/g, "&quot;");
     }
 
+    function renderBarraProporcion(ingNum, gasNum) {
+      const total = ingNum + gasNum;
+      const barIng = document.getElementById("barRatioIng");
+      const barGas = document.getElementById("barRatioGas");
+      const txtIng = document.getElementById("txtRatioIng");
+      const txtGas = document.getElementById("txtRatioGas");
+
+      if (total <= 0) {
+        barIng.style.width = "0%";
+        barGas.style.width = "0%";
+        txtIng.textContent = "Ingresos: 0%";
+        txtGas.textContent = "Gastos: 0%";
+        return;
+      }
+
+      const pctIng = Math.round((ingNum / total) * 100);
+      const pctGas = 100 - pctIng;
+      barIng.style.width = `${pctIng}%`;
+      barGas.style.width = `${pctGas}%`;
+      txtIng.textContent = `Ingresos: ${pctIng}%`;
+      txtGas.textContent = `Gastos: ${pctGas}%`;
+    }
+
     function renderSaldosOcultos() {
       const r = (ultimoEstado && ultimoEstado.resumen) || {};
       const valCaja = Number(r.saldoCaja || 0);
@@ -1281,7 +1394,10 @@
     function salirDeEdicion(limpiarCampos = false) {
       editIdInput.value = "";
       document.getElementById("registroCard").classList.remove("editing-mode");
-      document.getElementById("formTitle").textContent = "Registro Rápido";
+      document.getElementById("formTitle").innerHTML = `
+        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span>Registro Rápido</span>
+      `;
       document.getElementById("editBanner").style.display = "none";
       btnEliminar.classList.remove("visible");
       const btnGuardar = document.getElementById("btnGuardar");
@@ -1311,7 +1427,10 @@
       document.getElementById("observaciones").value = mov.obs || "";
 
       document.getElementById("registroCard").classList.add("editing-mode");
-      document.getElementById("formTitle").textContent = "Editar Movimiento";
+      document.getElementById("formTitle").innerHTML = `
+        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Editar Movimiento</span>
+      `;
       document.getElementById("editBanner").style.display = "flex";
       document.getElementById("editBannerText").textContent = `Editando ${mov.id} • ${mov.concepto || ""}`;
       btnEliminar.classList.add("visible");
@@ -1497,6 +1616,24 @@
           conceptoEl.value = "Retiro Guardaditos";
           asegurarOpcionSelect(catEl, "Meta / Ahorro");
           asegurarOpcionSelect(metEl, "Guardaditos BCP");
+          montoEl.value = "";
+        } else if (key === "menu") {
+          asegurarOpcionSelect(tipoSelect, "Gasto");
+          conceptoEl.value = "Menú";
+          asegurarOpcionSelect(catEl, "Gastos Hormiga");
+          asegurarOpcionSelect(metEl, "Yape / Plin");
+          montoEl.value = "15";
+        } else if (key === "cobro_yape") {
+          asegurarOpcionSelect(tipoSelect, "Ingreso");
+          conceptoEl.value = "Cobro Yape";
+          asegurarOpcionSelect(catEl, "Otros");
+          asegurarOpcionSelect(metEl, "Yape / Plin");
+          montoEl.value = "";
+        } else if (key === "peaje_lavado") {
+          asegurarOpcionSelect(tipoSelect, "Gasto");
+          conceptoEl.value = "Peaje / Lavado";
+          asegurarOpcionSelect(catEl, "Taxi Aplicativo");
+          asegurarOpcionSelect(metEl, "Yape / Plin");
           montoEl.value = "";
         }
         montoEl.focus();
@@ -1890,16 +2027,19 @@
 
     function renderTodo(data) {
       const r = data.resumen || {};
+      const ingMes = Number(r.ingresos || 0);
+      const gasMes = Number(r.gastos || 0);
       const balMes = Number(r.balance || 0);
       const elBal = document.getElementById("kpiBalance");
 
-      document.getElementById("kpiIngresos").textContent = fmtMoney(r.ingresos);
-      document.getElementById("kpiGastos").textContent = fmtMoney(r.gastos);
+      document.getElementById("kpiIngresos").textContent = fmtMoney(ingMes);
+      document.getElementById("kpiGastos").textContent = fmtMoney(gasMes);
       document.getElementById("kpiCombustible").textContent = fmtMoney(r.combustible);
       elBal.textContent = fmtMoney(balMes);
       elBal.classList.toggle("pos", balMes >= 0);
       elBal.classList.toggle("neg", balMes < 0);
 
+      renderBarraProporcion(ingMes, gasMes);
       renderSaldosOcultos();
       renderReporteRango(data);
 
@@ -1976,6 +2116,8 @@
             const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
             const signo = esIngreso ? "+" : "-";
             const cls = esIngreso ? "pos" : "neg";
+            const iconCls = esIngreso ? "ing" : "gas";
+            const iconSym = esIngreso ? "↗" : "↙";
             const idEscapado = escapeHtml(m.id || "");
             const btnEditHtml = m.id
               ? `<button type="button" class="btn-edit" onclick="iniciarEdicionMovimiento('${idEscapado}')">Editar</button>`
@@ -1983,6 +2125,7 @@
 
             return `
               <div class="row-item">
+                <div class="mov-icon ${iconCls}" aria-hidden="true">${iconSym}</div>
                 <div class="row-main">
                   <div class="row-title">${escapeHtml(m.concepto)}</div>
                   <div class="row-sub">${escapeHtml(m.fecha)} • ${escapeHtml(m.categoria)} • ${escapeHtml(m.metodo_pago)}</div>
