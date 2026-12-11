@@ -10,7 +10,7 @@
   <title>Control Financiero V2</title>
   <style>
     :root {
-      --bg: #e6eef7;
+      --bg: #eef2f7;
       --card: #ffffff;
       --card-soft: #f8fafc;
       --ink: #0f172a;
@@ -27,7 +27,7 @@
       --warn-fg: #92400e;
       --abono-bg: #dbeafe;
       --abono-fg: #1d4ed8;
-      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 8px 22px rgba(15, 23, 42, 0.08);
     }
 
@@ -41,7 +41,7 @@
       width: 100%;
       max-width: 100%;
       overflow-x: hidden;
-      background: linear-gradient(180deg, #dbeafe 0%, var(--bg) 220px, var(--bg) 100%);
+      background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
@@ -61,7 +61,7 @@
     }
 
     .topbar-inner {
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -108,7 +108,6 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      backdrop-filter: blur(4px);
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
@@ -140,7 +139,7 @@
     }
 
     .container {
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto;
       padding: 14px 14px 88px;
       display: flex;
@@ -165,13 +164,13 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 14px;
+      padding: 14px 16px;
       min-width: 0;
       box-shadow: var(--shadow-sm);
     }
 
     .kpi-hero {
-      padding: 15px 14px;
+      padding: 16px;
       border-width: 1.5px;
     }
 
@@ -189,7 +188,7 @@
       background: var(--card-soft);
       border-style: dashed;
       border-color: var(--line-strong);
-      padding: 11px 13px;
+      padding: 11px 14px;
       box-shadow: none;
     }
 
@@ -209,7 +208,7 @@
     }
 
     .kpi-val {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       margin-top: 6px;
       white-space: nowrap;
@@ -235,21 +234,16 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease;
-    }
-
-    .btn-toggle-eye:hover {
-      background: #f1f5f9;
     }
 
     .pos { color: #15803d; }
-    .neg { color: #b91c1c; }
+    .neg { color: #dc2626; }
 
     .card {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 15px;
+      padding: 16px;
       min-width: 0;
       width: 100%;
       box-shadow: var(--shadow-sm);
@@ -280,6 +274,12 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
+    }
+
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .ico-svg {
@@ -347,7 +347,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 10px;
-      padding: 10px 13px;
+      padding: 10px 14px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -395,6 +395,117 @@
       font-weight: 600;
     }
 
+    /* Cuadrícula visual de gráficos en pantalla principal */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .visual-grid {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    .donut-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (min-width: 520px) {
+      .donut-layout {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .donut-svg-wrap {
+      width: 146px;
+      height: 146px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-center {
+      position: absolute;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .donut-center-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .cat-legend-list {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .cat-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: var(--card-soft);
+    }
+
+    .cat-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .cat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-name {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-pct {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .cat-amt {
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
     .btn-abonar {
       background: #f0fdfa;
       color: #0f766e;
@@ -405,10 +516,6 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-    }
-
-    .btn-abonar:active {
-      background: #ccfbf1;
     }
 
     .btn-edit {
@@ -423,10 +530,6 @@
       white-space: nowrap;
     }
 
-    .btn-edit:active {
-      background: #dbeafe;
-    }
-
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -439,7 +542,7 @@
       color: #0369a1;
       border: 1px solid #bae6fd;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -509,7 +612,6 @@
       background: #ffffff;
       color: var(--ink);
       font-size: 14px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .field input:focus,
@@ -537,20 +639,14 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
-      transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .btn-primary:hover {
       background: var(--primary-dark);
     }
 
-    .btn-primary:active {
-      transform: scale(0.99);
-    }
-
     .btn-primary.is-editing {
       background: #1d4ed8;
-      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
     }
 
     .btn-danger {
@@ -568,10 +664,6 @@
 
     .btn-danger.visible {
       display: block;
-    }
-
-    .btn-danger:active {
-      background: #fee2e2;
     }
 
     .btn-secondary {
@@ -694,20 +786,9 @@
       border-radius: 999px;
     }
 
-    .badge-ok {
-      background: var(--ok-bg);
-      color: var(--ok-fg);
-    }
-
-    .badge-pend {
-      background: var(--warn-bg);
-      color: var(--warn-fg);
-    }
-
-    .badge-abono {
-      background: var(--abono-bg);
-      color: var(--abono-fg);
-    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-pend { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-abono { background: var(--abono-bg); color: var(--abono-fg); }
 
     .empty-note {
       font-size: 12px;
@@ -734,16 +815,6 @@
       box-shadow: 0 8px 20px rgba(2, 132, 199, 0.38);
       cursor: pointer;
       z-index: 60;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .fab-add:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45);
-    }
-
-    .fab-add:active {
-      transform: scale(0.95);
     }
 
     /* Estilos del modal de Reporte (intacto) */
@@ -907,17 +978,9 @@
       padding: 9px 11px;
     }
 
-    .rec-item.rec-warn {
-      border-left-color: #d97706;
-    }
-
-    .rec-item.rec-alert {
-      border-left-color: #dc2626;
-    }
-
-    .rec-item.rec-good {
-      border-left-color: #15803d;
-    }
+    .rec-item.rec-warn { border-left-color: #d97706; }
+    .rec-item.rec-alert { border-left-color: #dc2626; }
+    .rec-item.rec-good { border-left-color: #15803d; }
 
     .rec-title {
       font-size: 12.5px;
@@ -960,7 +1023,7 @@
       </div>
     </section>
 
-    <!-- Franja de balance, combustible y gráfico visual de proporción -->
+    <!-- Franja de balance, combustible y proporción -->
     <div class="summary-strip" style="margin-bottom: 0; flex-direction: column; align-items: stretch; gap: 7px;">
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
         <span class="summary-pill">Balance del mes: <strong id="kpiBalance">S/ 0.00</strong></span>
@@ -997,6 +1060,35 @@
       </div>
     </section>
 
+    <!-- Gráficos visuales en la pantalla principal (estilo tarjetas con barras y dona) -->
+    <section class="visual-grid" aria-label="Gráficos principales">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>
+            <span>Ingresos vs. Gastos</span>
+          </h2>
+          <span id="homeBarSub" class="card-sub">Comparativa</span>
+        </div>
+        <div id="homeBarrasChart"></div>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:#16a34a;"></i>Ingresos</span>
+          <span><i class="legend-dot" style="background:#dc2626;"></i>Gastos</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8.11 2.99"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            <span>Gastos por Categoría</span>
+          </h2>
+          <span class="card-sub">Distribución</span>
+        </div>
+        <div id="homeDonutChart"></div>
+      </div>
+    </section>
+
     <section id="registroCard" class="card">
       <div class="card-head">
         <h2 id="formTitle" class="card-title">
@@ -1020,6 +1112,8 @@
         <button type="button" class="chip" data-quick="menu">- Menú S/ 15</button>
         <button type="button" class="chip" data-quick="cobro_yape">+ Cobro Yape</button>
         <button type="button" class="chip" data-quick="peaje_lavado">- Peaje / Lavado</button>
+        <button type="button" class="chip" data-quick="recarga">- Recarga S/ 10</button>
+        <button type="button" class="chip" data-quick="iker">- Iker</button>
       </div>
 
       <form id="txForm">
@@ -1143,6 +1237,7 @@
 
   <button id="btnFabNuevo" type="button" class="fab-add" title="Nuevo movimiento" aria-label="Nuevo movimiento">+</button>
 
+  <!-- Modal de Reporte (intacto) -->
   <div id="reporteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reporteModalTitle">
     <div class="modal-panel">
       <div class="modal-head">
@@ -1284,6 +1379,138 @@
       barGas.style.width = `${pctGas}%`;
       txtIng.textContent = `Ingresos: ${pctIng}%`;
       txtGas.textContent = `Gastos: ${pctGas}%`;
+    }
+
+    function renderGraficosPrincipales(data) {
+      const r = data.resumen || {};
+      const ingMes = Number(r.ingresos || 0);
+      const gasMes = Number(r.gastos || 0);
+      const meses = Array.isArray(data.comparativaMensual) ? data.comparativaMensual : [];
+      const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
+
+      const boxBarras = document.getElementById("homeBarrasChart");
+      const subBarras = document.getElementById("homeBarSub");
+
+      const seriesBarras = meses.length >= 2
+        ? meses.slice(-4).map((m) => ({
+            label: m.periodo,
+            ing: Number(m.ingresos || 0),
+            gas: Number(m.gastos || 0)
+          }))
+        : [{
+            label: periodoInput.value || `${yyyy}-${mm}`,
+            ing: ingMes,
+            gas: gasMes
+          }];
+
+      if (subBarras) {
+        subBarras.textContent = meses.length >= 2 ? `Últimos ${seriesBarras.length} meses` : (periodoInput.value || `${yyyy}-${mm}`);
+      }
+
+      const maxVal = Math.max(1, ...seriesBarras.flatMap((s) => [s.ing, s.gas]));
+      const w = 360;
+      const h = 156;
+      const baseY = 124;
+      const maxH = 92;
+      const colW = Math.min(76, Math.max(44, Math.floor((w - 30) / seriesBarras.length)));
+      const gap = 16;
+      const totalW = Math.max(w, seriesBarras.length * (colW + gap) + 24);
+
+      const colsSvg = seriesBarras.map((s, idx) => {
+        const hIng = Math.round((s.ing / maxVal) * maxH);
+        const hGas = Math.round((s.gas / maxVal) * maxH);
+        const x = 18 + idx * (colW + gap);
+        const halfW = Math.max(12, Math.floor((colW - 6) / 2));
+        const yIng = baseY - hIng;
+        const yGas = baseY - hGas;
+
+        return `
+          <text x="${x + halfW / 2}" y="${Math.max(14, yIng - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">${s.ing > 0 ? Math.round(s.ing) : ""}</text>
+          <rect x="${x}" y="${yIng}" width="${halfW}" height="${hIng}" rx="4" fill="#16a34a">
+            <title>${escapeHtml(s.label)} Ingresos: ${fmtMoney(s.ing)}</title>
+          </rect>
+          <text x="${x + halfW + 4 + halfW / 2}" y="${Math.max(14, yGas - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">${s.gas > 0 ? Math.round(s.gas) : ""}</text>
+          <rect x="${x + halfW + 4}" y="${yGas}" width="${halfW}" height="${hGas}" rx="4" fill="#dc2626">
+            <title>${escapeHtml(s.label)} Gastos: ${fmtMoney(s.gas)}</title>
+          </rect>
+          <text x="${x + colW / 2}" y="${baseY + 15}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${escapeHtml(s.label)}</text>
+        `;
+      }).join("");
+
+      boxBarras.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${totalW} ${h}" role="img" aria-label="Gráfico de barras de ingresos y gastos">
+          <line x1="10" y1="${baseY}" x2="${totalW - 10}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.2" />
+          ${colsSvg}
+        </svg>
+      `;
+
+      const boxDonut = document.getElementById("homeDonutChart");
+      const topCats = (cats || [])
+        .map((c) => ({ categoria: c.categoria, valor: Number(c.gastos || 0) }))
+        .filter((c) => c.valor > 0)
+        .slice(0, 5);
+
+      const totalCats = topCats.reduce((acc, c) => acc + c.valor, 0);
+      if (!topCats.length || totalCats <= 0) {
+        boxDonut.innerHTML = '<div class="empty-note">Sin gastos por categoría para graficar todavía.</div>';
+      } else {
+        const colors = ["#0284c7", "#dc2626", "#d97706", "#0f766e", "#7c3aed"];
+        const radius = 50;
+        const circumference = 2 * Math.PI * radius;
+        let offset = 0;
+
+        const circlesSvg = topCats.map((c, idx) => {
+          const frac = c.valor / totalCats;
+          const dash = frac * circumference;
+          const color = colors[idx % colors.length];
+          const seg = `
+            <circle
+              cx="73" cy="73" r="${radius}"
+              fill="none"
+              stroke="${color}"
+              stroke-width="18"
+              stroke-dasharray="${dash.toFixed(2)} ${(circumference - dash).toFixed(2)}"
+              stroke-dashoffset="${(-offset).toFixed(2)}"
+              transform="rotate(-90 73 73)"
+            >
+              <title>${escapeHtml(c.categoria)}: ${fmtMoney(c.valor)}</title>
+            </circle>
+          `;
+          offset += dash;
+          return seg;
+        }).join("");
+
+        const leyendaHtml = topCats.map((c, idx) => {
+          const pct = Math.round((c.valor / totalCats) * 100);
+          const color = colors[idx % colors.length];
+          return `
+            <div class="cat-legend-row">
+              <div class="cat-legend-left">
+                <span class="cat-dot" style="background:${color};"></span>
+                <span class="cat-name">${escapeHtml(c.categoria)}</span>
+                <span class="cat-pct">${pct}%</span>
+              </div>
+              <span class="cat-amt">${fmtMoney(c.valor)}</span>
+            </div>
+          `;
+        }).join("");
+
+        boxDonut.innerHTML = `
+          <div class="donut-layout">
+            <div class="donut-svg-wrap">
+              <svg width="146" height="146" viewBox="0 0 146 146" aria-label="Gráfico circular de gastos por categoría">
+                <circle cx="73" cy="73" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="18"></circle>
+                ${circlesSvg}
+              </svg>
+              <div class="donut-center">
+                <div class="donut-center-lbl">Total</div>
+                <div class="donut-center-val">${fmtMoney(totalCats)}</div>
+              </div>
+            </div>
+            <div class="cat-legend-list">${leyendaHtml}</div>
+          </div>
+        `;
+      }
     }
 
     function renderSaldosOcultos() {
@@ -1633,6 +1860,18 @@
           asegurarOpcionSelect(tipoSelect, "Gasto");
           conceptoEl.value = "Peaje / Lavado";
           asegurarOpcionSelect(catEl, "Taxi Aplicativo");
+          asegurarOpcionSelect(metEl, "Yape / Plin");
+          montoEl.value = "";
+        } else if (key === "recarga") {
+          asegurarOpcionSelect(tipoSelect, "Gasto");
+          conceptoEl.value = "Recarga";
+          asegurarOpcionSelect(catEl, "Internet");
+          asegurarOpcionSelect(metEl, "Yape / Plin");
+          montoEl.value = "10";
+        } else if (key === "iker") {
+          asegurarOpcionSelect(tipoSelect, "Gasto");
+          conceptoEl.value = "Iker";
+          asegurarOpcionSelect(catEl, "Iker");
           asegurarOpcionSelect(metEl, "Yape / Plin");
           montoEl.value = "";
         }
@@ -2040,6 +2279,7 @@
       elBal.classList.toggle("neg", balMes < 0);
 
       renderBarraProporcion(ingMes, gasMes);
+      renderGraficosPrincipales(data);
       renderSaldosOcultos();
       renderReporteRango(data);
 
