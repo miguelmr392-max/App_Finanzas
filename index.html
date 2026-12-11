@@ -292,7 +292,12 @@
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin: 12px 0 6px;
+      margin: 14px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .edit-banner {
@@ -830,7 +835,7 @@
       background: var(--primary-hover);
     }
 
-    /* Estilos del modal de Reporte (intacto) */
+    /* Estilos del modal de Reporte */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -1006,6 +1011,33 @@
       font-size: 12px;
       color: #4b5563;
       line-height: 1.38;
+    }
+
+    .cat-detail-panel {
+      margin-top: 6px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--line-strong);
+      font-size: 12px;
+      color: #374151;
+    }
+
+    .cat-detail-movs {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cat-detail-mov {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: var(--card-soft);
     }
   </style>
 </head>
@@ -1250,7 +1282,7 @@
 
   <button id="btnFabNuevo" type="button" class="fab-add" title="Nuevo movimiento" aria-label="Nuevo movimiento">+</button>
 
-  <!-- Modal de Reporte (intacto) -->
+  <!-- Modal de Reporte enriquecido (Opción A) -->
   <div id="reporteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reporteModalTitle">
     <div class="modal-panel">
       <div class="modal-head">
@@ -1312,14 +1344,25 @@
         </div>
       </div>
 
+      <div class="sub-heading">
+        <span>Categorías recurrentes / patrones del rango</span>
+        <span id="patronesSub" class="card-sub">Según datos disponibles</span>
+      </div>
+      <div id="patronesCategoriaLista" class="list">
+        <div class="empty-note">Sin patrones detectados aún.</div>
+      </div>
+
+      <div class="sub-heading">
+        <span>Detalle de gastos en el rango</span>
+        <span class="card-sub">Toca una categoría para ver movimientos cargados</span>
+      </div>
+      <div id="detalleGastosRangoLista" class="list">
+        <div class="empty-note">Sin gastos en el rango seleccionado.</div>
+      </div>
+
       <div class="sub-heading">Comparativa Mes a Mes</div>
       <div id="comparativaLista" class="list">
         <div class="empty-note">Selecciona un rango y pulsa "Ver reporte".</div>
-      </div>
-
-      <div class="sub-heading">Desglose por Categoría (en el rango)</div>
-      <div id="categoriasRangoLista" class="list">
-        <div class="empty-note">Sin categorías mostradas aún.</div>
       </div>
     </div>
   </div>
@@ -1344,6 +1387,7 @@
     let mostrarTodosMovs = false;
     let mostrarCaja = false;
     let mostrarGuardaditos = false;
+    let categoriaExpandida = "";
 
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
@@ -1378,7 +1422,6 @@
       const tipo = String((m && m.tipo) || "").toLowerCase();
       const esIngreso = tipo.includes("ingreso");
 
-      // Combustible: GLP / Gasolina
       if (concepto.includes("glp") || concepto.includes("gasolina") || concepto.includes("combustible") || categoria.includes("combustible")) {
         return {
           bg: "#fef2f2",
@@ -1388,7 +1431,6 @@
         };
       }
 
-      // Indrive
       if (concepto.includes("indrive")) {
         return {
           bg: "#ecfdf5",
@@ -1398,7 +1440,6 @@
         };
       }
 
-      // Uber
       if (concepto.includes("uber")) {
         return {
           bg: "#f1f5f9",
@@ -1408,7 +1449,6 @@
         };
       }
 
-      // Otras apps de taxi / peaje / lavado
       if (categoria.includes("taxi") || concepto.includes("peaje") || concepto.includes("lavado") || concepto.includes("cabify") || concepto.includes("didi") || concepto.includes("yango")) {
         return {
           bg: "#f0f9ff",
@@ -1418,7 +1458,6 @@
         };
       }
 
-      // Menú / comida / gastos hormiga
       if (concepto.includes("menú") || concepto.includes("menu") || concepto.includes("almuerzo") || concepto.includes("comida") || categoria.includes("hormiga")) {
         return {
           bg: "#fffbeb",
@@ -1428,7 +1467,6 @@
         };
       }
 
-      // Guardaditos / ahorro
       if (concepto.includes("guardadito") || concepto.includes("ahorro") || tipo.includes("ahorro") || categoria.includes("ahorro")) {
         return {
           bg: "#eef2ff",
@@ -1438,7 +1476,6 @@
         };
       }
 
-      // Internet / recarga
       if (concepto.includes("recarga") || concepto.includes("internet") || categoria.includes("internet")) {
         return {
           bg: "#f0fdfa",
@@ -1448,7 +1485,6 @@
         };
       }
 
-      // Cobro Yape / pagos por Yape
       if (concepto.includes("yape") || metodo.includes("yape")) {
         return {
           bg: "#faf5ff",
@@ -1458,7 +1494,6 @@
         };
       }
 
-      // Iker / persona / familia
       if (concepto.includes("iker") || categoria.includes("iker")) {
         return {
           bg: "#f3f4f6",
@@ -1468,7 +1503,6 @@
         };
       }
 
-      // Genérico ingreso o gasto
       if (esIngreso) {
         return {
           bg: "#ecfdf5",
@@ -2323,6 +2357,186 @@
         .join("");
     }
 
+    function toggleDetalleCategoria(nombreCat) {
+      categoriaExpandida = categoriaExpandida === nombreCat ? "" : nombreCat;
+      if (ultimoEstado) renderReporteRango(ultimoEstado);
+    }
+
+    function renderPatronesYDetalle(data) {
+      const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
+      const fijos = Array.isArray(data.fijosEstado) ? data.fijosEstado : [];
+      const movs = Array.isArray(data.ultimosMovimientos) ? data.ultimosMovimientos : [];
+      const meses = Array.isArray(data.comparativaMensual) ? data.comparativaMensual : [];
+
+      const desde = rangoDesdeInput.value || "";
+      const hasta = rangoHastaInput.value || "";
+
+      const mesesEnRango = meses.filter((m) => {
+        const p = String(m.periodo || "");
+        if (!p) return false;
+        if (desde && p < desde) return false;
+        if (hasta && p > hasta) return false;
+        return true;
+      });
+      const divisorMeses = Math.max(1, mesesEnRango.length || 1);
+
+      const categoriasFijasSet = new Set(
+        fijos
+          .filter((f) => String(f.tipo || "Gasto").toLowerCase() !== "ingreso")
+          .map((f) => String(f.categoria || "").trim().toLowerCase())
+          .filter(Boolean)
+      );
+
+      const conteoMovsPorCat = {};
+      movs.forEach((m) => {
+        const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
+        if (esIngreso) return;
+        const k = String(m.categoria || "Otros").trim().toLowerCase();
+        conteoMovsPorCat[k] = (conteoMovsPorCat[k] || 0) + 1;
+      });
+
+      const gastosCats = cats
+        .map((c) => ({
+          categoria: String(c.categoria || "Otros"),
+          gastos: Number(c.gastos || 0),
+          ingresos: Number(c.ingresos || 0)
+        }))
+        .filter((c) => c.gastos > 0)
+        .sort((a, b) => b.gastos - a.gastos);
+
+      const patronesBox = document.getElementById("patronesCategoriaLista");
+      const patronesSub = document.getElementById("patronesSub");
+
+      const patrones = gastosCats
+        .map((c) => {
+          const k = c.categoria.toLowerCase();
+          const esFijo = categoriasFijasSet.has(k);
+          const cantMovs = conteoMovsPorCat[k] || 0;
+          const esRepetitivo = esFijo || cantMovs >= 2 || mesesEnRango.length >= 2;
+          const promMensual = c.gastos / divisorMeses;
+
+          let etiqueta = "Puntual / en observación";
+          let badgeCls = "badge-abono";
+          if (esFijo && cantMovs >= 2) {
+            etiqueta = `Fijo + ${cantMovs} mov. cargados`;
+            badgeCls = "badge-ok";
+          } else if (esFijo) {
+            etiqueta = "Ligado a recurrente";
+            badgeCls = "badge-ok";
+          } else if (cantMovs >= 2) {
+            etiqueta = `Repetido (${cantMovs} mov. cargados)`;
+            badgeCls = "badge-pend";
+          } else if (mesesEnRango.length >= 2) {
+            etiqueta = `En rango de ${mesesEnRango.length} meses`;
+            badgeCls = "badge-abono";
+          }
+
+          return {
+            ...c,
+            esRepetitivo,
+            promMensual,
+            etiqueta,
+            badgeCls
+          };
+        })
+        .filter((p) => p.esRepetitivo)
+        .slice(0, 6);
+
+      if (patronesSub) {
+        patronesSub.textContent = mesesEnRango.length > 1
+          ? `Base: ${mesesEnRango.length} meses en rango`
+          : "Base: mes y movimientos cargados";
+      }
+
+      if (!patrones.length) {
+        patronesBox.innerHTML = '<div class="empty-note">Aún no se identifican categorías recurrentes adicionales con los datos cargados en este rango.</div>';
+      } else {
+        patronesBox.innerHTML = patrones
+          .map((p) => `
+            <div class="row-item">
+              <div class="row-main">
+                <div class="row-title">
+                  <span>${escapeHtml(p.categoria)}</span>
+                  <span class="badge ${p.badgeCls}">${escapeHtml(p.etiqueta)}</span>
+                </div>
+                <div class="row-sub">Total rango: ${fmtMoney(p.gastos)} • Promedio aprox.: ${fmtMoney(p.promMensual)}/mes</div>
+              </div>
+              <div class="row-right">
+                <div class="row-amt neg">${fmtMoney(p.gastos)}</div>
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+
+      const detalleBox = document.getElementById("detalleGastosRangoLista");
+      const totalGastosCats = gastosCats.reduce((acc, c) => acc + c.gastos, 0);
+
+      if (!gastosCats.length) {
+        detalleBox.innerHTML = '<div class="empty-note">Sin gastos registrados en el rango seleccionado.</div>';
+      } else {
+        detalleBox.innerHTML = gastosCats
+          .map((c) => {
+            const pct = totalGastosCats > 0 ? Math.round((c.gastos / totalGastosCats) * 100) : 0;
+            const abierta = categoriaExpandida === c.categoria;
+            const catEscapada = escapeHtml(c.categoria).replace(/'/g, "\\'");
+
+            const movsDeCat = movs.filter((m) => {
+              const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
+              if (esIngreso) return false;
+              return String(m.categoria || "Otros").trim().toLowerCase() === c.categoria.toLowerCase();
+            });
+
+            const fijosDeCat = fijos.filter(
+              (f) => String(f.categoria || "").trim().toLowerCase() === c.categoria.toLowerCase()
+            );
+
+            let panelHtml = "";
+            if (abierta) {
+              const movsItemsHtml = movsDeCat.length
+                ? movsDeCat.slice(0, 8).map((m) => `
+                    <div class="cat-detail-mov">
+                      <span>${escapeHtml(m.fecha || "")} • <strong>${escapeHtml(m.concepto || "")}</strong></span>
+                      <span class="neg">-${fmtMoney(m.monto)}</span>
+                    </div>
+                  `).join("")
+                : '<div class="empty-note" style="padding:2px 0;">No hay movimientos individuales de esta categoría en el lote reciente devuelto por el backend.</div>';
+
+              const fijosNota = fijosDeCat.length
+                ? `<div style="margin-top:6px;font-size:11px;color:#6b7280;">Recurrentes asociados: ${fijosDeCat.map((f) => `${escapeHtml(f.concepto)} (Ppto ${fmtMoney(f.presupuestado)} / Real ${fmtMoney(f.real)})`).join(" • ")}</div>`
+                : "";
+
+              panelHtml = `
+                <div class="cat-detail-panel">
+                  <div><strong>Detalle disponible (${c.categoria}):</strong></div>
+                  <div class="cat-detail-movs">${movsItemsHtml}</div>
+                  ${fijosNota}
+                </div>
+              `;
+            }
+
+            return `
+              <div>
+                <div class="row-item" style="cursor:pointer;" onclick="toggleDetalleCategoria('${catEscapada}')">
+                  <div class="row-main">
+                    <div class="row-title">
+                      <span>${escapeHtml(c.categoria)}</span>
+                      <span class="badge badge-abono">${pct}% del gasto</span>
+                    </div>
+                    <div class="row-sub">${movsDeCat.length} mov. en lote reciente • ${abierta ? "Ocultar detalle" : "Ver detalle"}</div>
+                  </div>
+                  <div class="row-right">
+                    <div class="row-amt neg">${fmtMoney(c.gastos)}</div>
+                  </div>
+                </div>
+                ${panelHtml}
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
     function renderReporteRango(data) {
       const rg = data.rango || {};
       const balNum = Number(rg.balance || 0);
@@ -2342,6 +2556,7 @@
       const cats = Array.isArray(data.desgloseCategoria) ? data.desgloseCategoria : [];
       renderGraficosReporte(meses, cats);
       renderRecomendaciones(data);
+      renderPatronesYDetalle(data);
 
       const compBox = document.getElementById("comparativaLista");
       if (!meses.length) {
@@ -2362,28 +2577,6 @@
                 </div>
                 <div class="row-right">
                   <div class="row-amt ${mCls}">${fmtMoney(mBal)}</div>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-      }
-
-      const catBox = document.getElementById("categoriasRangoLista");
-      if (!cats.length) {
-        catBox.innerHTML = '<div class="empty-note">Sin categorías en el rango seleccionado.</div>';
-      } else {
-        catBox.innerHTML = cats
-          .map((c) => {
-            const montoRef = Number(c.gastos || 0) > 0 ? Number(c.gastos || 0) : Number(c.ingresos || 0);
-            return `
-              <div class="row-item">
-                <div class="row-main">
-                  <div class="row-title">${escapeHtml(c.categoria)}</div>
-                  <div class="row-sub">Ingresos ${fmtMoney(c.ingresos)} • Gastos ${fmtMoney(c.gastos)}</div>
-                </div>
-                <div class="row-right">
-                  <div class="row-amt">${fmtMoney(montoRef)}</div>
                 </div>
               </div>
             `;
