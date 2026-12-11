@@ -6,29 +6,30 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Control V2" />
-  <meta name="theme-color" content="#0284c7" />
+  <meta name="theme-color" content="#1e293b" />
   <title>Control Financiero V2</title>
   <style>
     :root {
-      --bg: #eef2f7;
+      --bg: #f4f5f7;
       --card: #ffffff;
-      --card-soft: #f8fafc;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --line-strong: #cbd5e1;
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --ok-bg: #dcfce7;
+      --card-soft: #f9fafb;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --line-strong: #d1d5db;
+      --primary: #1e293b;
+      --primary-hover: #0f172a;
+      --accent: #334155;
+      --ing: #166534;
+      --gas: #991b1b;
+      --ok-bg: #ecfdf5;
       --ok-fg: #166534;
-      --warn-bg: #fef3c7;
+      --warn-bg: #fffbeb;
       --warn-fg: #92400e;
-      --abono-bg: #dbeafe;
-      --abono-fg: #1d4ed8;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 22px rgba(15, 23, 42, 0.08);
+      --abono-bg: #f1f5f9;
+      --abono-fg: #334155;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-md: 0 4px 14px rgba(17, 24, 39, 0.06);
     }
 
     *, *::before, *::after {
@@ -50,11 +51,11 @@
     }
 
     .topbar {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      background: var(--primary);
       color: #ffffff;
-      padding: 14px 16px;
+      padding: 13px 16px;
       width: 100%;
-      box-shadow: var(--shadow-md);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       position: sticky;
       top: 0;
       z-index: 50;
@@ -77,14 +78,14 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 18px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .status {
-      font-size: 12px;
-      color: #e0f2fe;
+      font-size: 11.5px;
+      color: #cbd5e1;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
@@ -99,33 +100,29 @@
     }
 
     .btn-reporte {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 13px;
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease;
     }
 
     .btn-reporte:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    .btn-reporte:active {
-      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.18);
     }
 
     input[type="month"] {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      padding: 6.5px 10px;
+      font-size: 12.5px;
       font-weight: 600;
       max-width: 100%;
     }
@@ -163,7 +160,7 @@
     .kpi {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 14px 16px;
       min-width: 0;
       box-shadow: var(--shadow-sm);
@@ -171,23 +168,19 @@
 
     .kpi-hero {
       padding: 16px;
-      border-width: 1.5px;
     }
 
     .kpi-hero-ing {
-      border-color: #86efac;
-      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      border-left: 3.5px solid #166534;
     }
 
     .kpi-hero-gas {
-      border-color: #fca5a5;
-      background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
+      border-left: 3.5px solid #991b1b;
     }
 
     .kpi-secondary {
       background: var(--card-soft);
-      border-style: dashed;
-      border-color: var(--line-strong);
+      border-color: var(--line);
       padding: 11px 14px;
       box-shadow: none;
     }
@@ -201,15 +194,15 @@
 
     .kpi-label {
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .kpi-val {
       font-size: 22px;
-      font-weight: 800;
+      font-weight: 700;
       margin-top: 6px;
       white-space: nowrap;
       overflow: hidden;
@@ -226,23 +219,27 @@
 
     .btn-toggle-eye {
       background: #ffffff;
-      color: #334155;
+      color: #374151;
       border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      padding: 3px 8px;
+      border-radius: 7px;
+      padding: 2.5px 8px;
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .pos { color: #15803d; }
-    .neg { color: #dc2626; }
+    .btn-toggle-eye:hover {
+      background: #f3f4f6;
+    }
+
+    .pos { color: var(--ing); }
+    .neg { color: var(--gas); }
 
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 16px;
       min-width: 0;
       width: 100%;
@@ -250,8 +247,8 @@
     }
 
     .card.editing-mode {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      border-color: #334155;
+      box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.12);
     }
 
     .card-head {
@@ -260,15 +257,15 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #f3f4f6;
       flex-wrap: wrap;
     }
 
     .card-title {
       margin: 0;
-      font-size: 15px;
-      font-weight: 800;
+      font-size: 14.5px;
+      font-weight: 700;
       color: var(--ink);
       letter-spacing: -0.01em;
       display: inline-flex;
@@ -279,21 +276,22 @@
     .card-sub {
       font-size: 11.5px;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .ico-svg {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
+      color: #475569;
     }
 
     .sub-heading {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       margin: 12px 0 6px;
     }
 
@@ -304,10 +302,10 @@
       gap: 8px;
       padding: 8px 11px;
       margin-bottom: 12px;
-      border-radius: 10px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
+      border-radius: 9px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
       font-size: 12px;
       font-weight: 600;
     }
@@ -319,20 +317,20 @@
     }
 
     .btn-mini {
-      background: #f8fafc;
-      color: #334155;
+      background: #ffffff;
+      color: #374151;
       border: 1px solid var(--line-strong);
-      border-radius: 9px;
-      padding: 6px 10px;
+      border-radius: 8px;
+      padding: 5.5px 10px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-mini:hover {
-      background: #f1f5f9;
+      background: #f9fafb;
     }
 
     .btn-mini.active {
@@ -347,17 +345,17 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 10px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
       font-size: 12.5px;
-      color: #334155;
+      color: #374151;
       box-shadow: var(--shadow-sm);
     }
 
     .summary-pill {
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .ratio-wrap {
@@ -367,22 +365,22 @@
 
     .ratio-bar {
       width: 100%;
-      height: 8px;
+      height: 6px;
       border-radius: 999px;
-      background: #e2e8f0;
+      background: #e5e7eb;
       overflow: hidden;
       display: flex;
     }
 
     .ratio-fill-ing {
       height: 100%;
-      background: #16a34a;
+      background: #15803d;
       transition: width 0.25s ease;
     }
 
     .ratio-fill-gas {
       height: 100%;
-      background: #dc2626;
+      background: #b91c1c;
       transition: width 0.25s ease;
     }
 
@@ -392,10 +390,9 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 4px;
-      font-weight: 600;
+      font-weight: 500;
     }
 
-    /* Cuadrícula visual de gráficos en pantalla principal */
     .visual-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -411,7 +408,7 @@
     .donut-layout {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
     }
 
@@ -423,8 +420,8 @@
     }
 
     .donut-svg-wrap {
-      width: 146px;
-      height: 146px;
+      width: 142px;
+      height: 142px;
       flex-shrink: 0;
       position: relative;
       display: flex;
@@ -439,15 +436,16 @@
     }
 
     .donut-center-lbl {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .donut-center-val {
-      font-size: 12.5px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--ink);
     }
 
@@ -456,7 +454,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
@@ -466,9 +464,10 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
-      padding: 4px 6px;
+      padding: 5px 8px;
       border-radius: 8px;
       background: var(--card-soft);
+      border: 1px solid #f3f4f6;
     }
 
     .cat-legend-left {
@@ -479,14 +478,14 @@
     }
 
     .cat-dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     .cat-name {
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
@@ -496,66 +495,74 @@
     .cat-pct {
       color: var(--muted);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       white-space: nowrap;
     }
 
     .cat-amt {
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ink);
       white-space: nowrap;
     }
 
     .btn-abonar {
-      background: #f0fdfa;
-      color: #0f766e;
-      border: 1px solid #99f6e4;
-      border-radius: 8px;
-      padding: 5px 10px;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      padding: 4.5px 10px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
+    .btn-abonar:hover {
+      background: #f3f4f6;
+    }
+
     .btn-edit {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
       padding: 4px 9px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .btn-edit:hover {
+      background: #f3f4f6;
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
       margin-bottom: 14px;
     }
 
     .chip {
-      background: #f0f9ff;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
+      background: var(--card-soft);
+      color: #1f2937;
+      border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .chip:hover {
-      background: #e0f2fe;
-      border-color: #7dd3fc;
+      background: #f3f4f6;
+      border-color: #9ca3af;
     }
 
     .chip:active {
-      background: #bae6fd;
+      background: #e5e7eb;
     }
 
     .form-grid {
@@ -586,8 +593,8 @@
 
     .field label {
       font-size: 12px;
-      font-weight: 700;
-      color: #334155;
+      font-weight: 600;
+      color: #374151;
     }
 
     .link-tiny {
@@ -595,8 +602,9 @@
       border: none;
       padding: 0;
       font-size: 11px;
-      font-weight: 700;
-      color: #0284c7;
+      font-weight: 600;
+      color: #4b5563;
+      text-decoration: underline;
       cursor: pointer;
     }
 
@@ -605,10 +613,10 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      height: 42px;
+      height: 41px;
       padding: 6px 11px;
       border: 1px solid var(--line-strong);
-      border-radius: 10px;
+      border-radius: 9px;
       background: #ffffff;
       color: var(--ink);
       font-size: 14px;
@@ -618,7 +626,7 @@
     .field select:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      box-shadow: 0 0 0 2px rgba(30, 41, 59, 0.12);
     }
 
     .action-stack {
@@ -630,35 +638,34 @@
 
     .btn-primary {
       width: 100%;
-      height: 44px;
+      height: 42px;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--primary);
       color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
     }
 
     .btn-primary:hover {
-      background: var(--primary-dark);
+      background: var(--primary-hover);
     }
 
     .btn-primary.is-editing {
-      background: #1d4ed8;
+      background: #334155;
     }
 
     .btn-danger {
       display: none;
       width: 100%;
-      height: 40px;
+      height: 39px;
       border: 1px solid #fecaca;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #fef2f2;
-      color: #b91c1c;
-      font-size: 13px;
-      font-weight: 700;
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -668,21 +675,21 @@
 
     .btn-secondary {
       margin-top: 10px;
-      height: 40px;
+      height: 39px;
       padding: 0 15px;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       background: var(--primary);
       color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .queue-box {
       margin-top: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #fffbeb;
       border: 1px solid #fde68a;
       display: none;
@@ -696,14 +703,14 @@
     .msg {
       margin-top: 9px;
       font-size: 12px;
-      color: #334155;
+      color: #4b5563;
       min-height: 16px;
     }
 
     .list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .row-item {
@@ -713,31 +720,33 @@
       gap: 10px;
       padding: 10px 12px;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--card-soft);
       min-width: 0;
     }
 
     .mov-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .mov-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .mov-badge-label {
+      font-size: 10px;
       font-weight: 800;
-      font-size: 14px;
-    }
-
-    .mov-icon.ing {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .mov-icon.gas {
-      background: #fee2e2;
-      color: #b91c1c;
+      letter-spacing: -0.02em;
+      line-height: 1;
     }
 
     .row-main {
@@ -747,7 +756,7 @@
 
     .row-title {
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink);
       display: flex;
       align-items: center;
@@ -774,15 +783,15 @@
 
     .row-amt {
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
       text-align: right;
     }
 
     .badge {
       font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
+      font-weight: 600;
+      padding: 2px 7px;
       border-radius: 999px;
     }
 
@@ -800,21 +809,25 @@
       position: fixed;
       right: 18px;
       bottom: 18px;
-      width: 54px;
-      height: 54px;
+      width: 50px;
+      height: 50px;
       border-radius: 999px;
-      border: none;
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--primary);
       color: #ffffff;
-      font-size: 28px;
-      font-weight: 500;
+      font-size: 26px;
+      font-weight: 400;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.38);
+      box-shadow: var(--shadow-md);
       cursor: pointer;
       z-index: 60;
+    }
+
+    .fab-add:hover {
+      background: var(--primary-hover);
     }
 
     /* Estilos del modal de Reporte (intacto) */
@@ -823,7 +836,7 @@
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(17, 24, 39, 0.55);
       padding: 14px;
       overflow-y: auto;
       align-items: flex-start;
@@ -842,7 +855,7 @@
       border-radius: 14px;
       padding: 16px;
       margin: 18px auto;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.32);
+      box-shadow: 0 20px 45px rgba(17, 24, 39, 0.25);
     }
 
     .modal-head {
@@ -862,13 +875,13 @@
     }
 
     .btn-close {
-      background: #f1f5f9;
+      background: #f3f4f6;
       color: var(--ink);
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--line-strong);
       border-radius: 8px;
       padding: 6px 11px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -898,7 +911,7 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 10px;
-      background: #f8fafc;
+      background: #fafafa;
       min-width: 0;
     }
 
@@ -918,24 +931,24 @@
     .legend-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
+      gap: 12px;
+      margin-top: 8px;
       font-size: 11px;
       color: var(--muted);
     }
 
     .legend-dot {
       display: inline-block;
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 2px;
-      margin-right: 4px;
+      margin-right: 5px;
       vertical-align: middle;
     }
 
     .recs-box {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      border: 1px solid var(--line);
+      background: var(--card-soft);
       border-radius: 12px;
       padding: 12px;
       margin-top: 8px;
@@ -956,8 +969,8 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: #dcfce7;
-      color: #166534;
+      background: #e5e7eb;
+      color: #1f2937;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -969,7 +982,7 @@
     }
 
     .rec-item {
-      border-left: 4px solid #0f766e;
+      border-left: 3.5px solid #475569;
       background: #ffffff;
       border-top: 1px solid var(--line);
       border-right: 1px solid var(--line);
@@ -978,9 +991,9 @@
       padding: 9px 11px;
     }
 
-    .rec-item.rec-warn { border-left-color: #d97706; }
-    .rec-item.rec-alert { border-left-color: #dc2626; }
-    .rec-item.rec-good { border-left-color: #15803d; }
+    .rec-item.rec-warn { border-left-color: #b45309; }
+    .rec-item.rec-alert { border-left-color: #991b1b; }
+    .rec-item.rec-good { border-left-color: #166534; }
 
     .rec-title {
       font-size: 12.5px;
@@ -991,7 +1004,7 @@
 
     .rec-desc {
       font-size: 12px;
-      color: #334155;
+      color: #4b5563;
       line-height: 1.38;
     }
   </style>
@@ -1060,27 +1073,27 @@
       </div>
     </section>
 
-    <!-- Gráficos visuales en la pantalla principal (estilo tarjetas con barras y dona) -->
+    <!-- Gráficos visuales minimalistas en la pantalla principal -->
     <section class="visual-grid" aria-label="Gráficos principales">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>
             <span>Ingresos vs. Gastos</span>
           </h2>
           <span id="homeBarSub" class="card-sub">Comparativa</span>
         </div>
         <div id="homeBarrasChart"></div>
         <div class="legend-row">
-          <span><i class="legend-dot" style="background:#16a34a;"></i>Ingresos</span>
-          <span><i class="legend-dot" style="background:#dc2626;"></i>Gastos</span>
+          <span><i class="legend-dot" style="background:#166534;"></i>Ingresos</span>
+          <span><i class="legend-dot" style="background:#991b1b;"></i>Gastos</span>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">
-            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8.11 2.99"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8.11 2.99"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
             <span>Gastos por Categoría</span>
           </h2>
           <span class="card-sub">Distribución</span>
@@ -1092,7 +1105,7 @@
     <section id="registroCard" class="card">
       <div class="card-head">
         <h2 id="formTitle" class="card-title">
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           <span>Registro Rápido</span>
         </h2>
       </div>
@@ -1191,7 +1204,7 @@
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <span>Recurrentes del Mes</span>
         </h2>
         <div class="filter-group">
@@ -1213,7 +1226,7 @@
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">
-          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
           <span>Últimos Movimientos</span>
         </h2>
         <button id="btnToggleMovs" type="button" class="btn-mini">Ver todos</button>
@@ -1279,8 +1292,8 @@
           <h3 class="chart-title">Ingresos vs. Gastos por Mes</h3>
           <div id="graficoMensual"></div>
           <div class="legend-row">
-            <span><i class="legend-dot" style="background:#15803d;"></i>Ingresos</span>
-            <span><i class="legend-dot" style="background:#dc2626;"></i>Gastos</span>
+            <span><i class="legend-dot" style="background:#166534;"></i>Ingresos</span>
+            <span><i class="legend-dot" style="background:#991b1b;"></i>Gastos</span>
           </div>
         </div>
         <div class="chart-card">
@@ -1358,6 +1371,121 @@
         .replace(/"/g, "&quot;");
     }
 
+    function getMovimientoIcono(m) {
+      const concepto = String((m && m.concepto) || "").toLowerCase();
+      const categoria = String((m && m.categoria) || "").toLowerCase();
+      const metodo = String((m && (m.metodo_pago || m.metodo)) || "").toLowerCase();
+      const tipo = String((m && m.tipo) || "").toLowerCase();
+      const esIngreso = tipo.includes("ingreso");
+
+      // Combustible: GLP / Gasolina
+      if (concepto.includes("glp") || concepto.includes("gasolina") || concepto.includes("combustible") || categoria.includes("combustible")) {
+        return {
+          bg: "#fef2f2",
+          border: "#fecaca",
+          fg: "#991b1b",
+          html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h.5a1.5 1.5 0 0 0 1.5-1.5V10l-3-3"/></svg>`
+        };
+      }
+
+      // Indrive
+      if (concepto.includes("indrive")) {
+        return {
+          bg: "#ecfdf5",
+          border: "#bbf7d0",
+          fg: "#15803d",
+          html: `<span class="mov-badge-label">inD</span>`
+        };
+      }
+
+      // Uber
+      if (concepto.includes("uber")) {
+        return {
+          bg: "#f1f5f9",
+          border: "#cbd5e1",
+          fg: "#0f172a",
+          html: `<span class="mov-badge-label">UBER</span>`
+        };
+      }
+
+      // Otras apps de taxi / peaje / lavado
+      if (categoria.includes("taxi") || concepto.includes("peaje") || concepto.includes("lavado") || concepto.includes("cabify") || concepto.includes("didi") || concepto.includes("yango")) {
+        return {
+          bg: "#f0f9ff",
+          border: "#bae6fd",
+          fg: "#0369a1",
+          html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>`
+        };
+      }
+
+      // Menú / comida / gastos hormiga
+      if (concepto.includes("menú") || concepto.includes("menu") || concepto.includes("almuerzo") || concepto.includes("comida") || categoria.includes("hormiga")) {
+        return {
+          bg: "#fffbeb",
+          border: "#fde68a",
+          fg: "#b45309",
+          html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`
+        };
+      }
+
+      // Guardaditos / ahorro
+      if (concepto.includes("guardadito") || concepto.includes("ahorro") || tipo.includes("ahorro") || categoria.includes("ahorro")) {
+        return {
+          bg: "#eef2ff",
+          border: "#c7d2fe",
+          fg: "#4338ca",
+          html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>`
+        };
+      }
+
+      // Internet / recarga
+      if (concepto.includes("recarga") || concepto.includes("internet") || categoria.includes("internet")) {
+        return {
+          bg: "#f0fdfa",
+          border: "#99f6e4",
+          fg: "#0f766e",
+          html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`
+        };
+      }
+
+      // Cobro Yape / pagos por Yape
+      if (concepto.includes("yape") || metodo.includes("yape")) {
+        return {
+          bg: "#faf5ff",
+          border: "#e9d5ff",
+          fg: "#7e22ce",
+          html: `<span class="mov-badge-label">YAPE</span>`
+        };
+      }
+
+      // Iker / persona / familia
+      if (concepto.includes("iker") || categoria.includes("iker")) {
+        return {
+          bg: "#f3f4f6",
+          border: "#d1d5db",
+          fg: "#374151",
+          html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+        };
+      }
+
+      // Genérico ingreso o gasto
+      if (esIngreso) {
+        return {
+          bg: "#ecfdf5",
+          border: "#bbf7d0",
+          fg: "#166534",
+          html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>`
+        };
+      }
+
+      return {
+        bg: "#fef2f2",
+        border: "#fecaca",
+        fg: "#991b1b",
+        html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17"/><path d="M17 17H7V7"/></svg>`
+      };
+    }
+
     function renderBarraProporcion(ingNum, gasNum) {
       const total = ingNum + gasNum;
       const barIng = document.getElementById("barRatioIng");
@@ -1411,7 +1539,7 @@
       const w = 360;
       const h = 156;
       const baseY = 124;
-      const maxH = 92;
+      const maxH = 90;
       const colW = Math.min(76, Math.max(44, Math.floor((w - 30) / seriesBarras.length)));
       const gap = 16;
       const totalW = Math.max(w, seriesBarras.length * (colW + gap) + 24);
@@ -1425,21 +1553,21 @@
         const yGas = baseY - hGas;
 
         return `
-          <text x="${x + halfW / 2}" y="${Math.max(14, yIng - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">${s.ing > 0 ? Math.round(s.ing) : ""}</text>
-          <rect x="${x}" y="${yIng}" width="${halfW}" height="${hIng}" rx="4" fill="#16a34a">
+          <text x="${x + halfW / 2}" y="${Math.max(14, yIng - 4)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#166534">${s.ing > 0 ? Math.round(s.ing) : ""}</text>
+          <rect x="${x}" y="${yIng}" width="${halfW}" height="${hIng}" rx="3" fill="#166534">
             <title>${escapeHtml(s.label)} Ingresos: ${fmtMoney(s.ing)}</title>
           </rect>
-          <text x="${x + halfW + 4 + halfW / 2}" y="${Math.max(14, yGas - 4)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">${s.gas > 0 ? Math.round(s.gas) : ""}</text>
-          <rect x="${x + halfW + 4}" y="${yGas}" width="${halfW}" height="${hGas}" rx="4" fill="#dc2626">
+          <text x="${x + halfW + 4 + halfW / 2}" y="${Math.max(14, yGas - 4)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#991b1b">${s.gas > 0 ? Math.round(s.gas) : ""}</text>
+          <rect x="${x + halfW + 4}" y="${yGas}" width="${halfW}" height="${hGas}" rx="3" fill="#991b1b">
             <title>${escapeHtml(s.label)} Gastos: ${fmtMoney(s.gas)}</title>
           </rect>
-          <text x="${x + colW / 2}" y="${baseY + 15}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${escapeHtml(s.label)}</text>
+          <text x="${x + colW / 2}" y="${baseY + 15}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6b7280">${escapeHtml(s.label)}</text>
         `;
       }).join("");
 
       boxBarras.innerHTML = `
         <svg class="chart-svg" viewBox="0 0 ${totalW} ${h}" role="img" aria-label="Gráfico de barras de ingresos y gastos">
-          <line x1="10" y1="${baseY}" x2="${totalW - 10}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.2" />
+          <line x1="10" y1="${baseY}" x2="${totalW - 10}" y2="${baseY}" stroke="#e5e7eb" stroke-width="1" />
           ${colsSvg}
         </svg>
       `;
@@ -1454,8 +1582,8 @@
       if (!topCats.length || totalCats <= 0) {
         boxDonut.innerHTML = '<div class="empty-note">Sin gastos por categoría para graficar todavía.</div>';
       } else {
-        const colors = ["#0284c7", "#dc2626", "#d97706", "#0f766e", "#7c3aed"];
-        const radius = 50;
+        const colors = ["#334155", "#64748b", "#0f766e", "#b45309", "#6366f1"];
+        const radius = 49;
         const circumference = 2 * Math.PI * radius;
         let offset = 0;
 
@@ -1465,13 +1593,13 @@
           const color = colors[idx % colors.length];
           const seg = `
             <circle
-              cx="73" cy="73" r="${radius}"
+              cx="71" cy="71" r="${radius}"
               fill="none"
               stroke="${color}"
-              stroke-width="18"
+              stroke-width="15"
               stroke-dasharray="${dash.toFixed(2)} ${(circumference - dash).toFixed(2)}"
               stroke-dashoffset="${(-offset).toFixed(2)}"
-              transform="rotate(-90 73 73)"
+              transform="rotate(-90 71 71)"
             >
               <title>${escapeHtml(c.categoria)}: ${fmtMoney(c.valor)}</title>
             </circle>
@@ -1498,8 +1626,8 @@
         boxDonut.innerHTML = `
           <div class="donut-layout">
             <div class="donut-svg-wrap">
-              <svg width="146" height="146" viewBox="0 0 146 146" aria-label="Gráfico circular de gastos por categoría">
-                <circle cx="73" cy="73" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="18"></circle>
+              <svg width="142" height="142" viewBox="0 0 142 142" aria-label="Gráfico circular de gastos por categoría">
+                <circle cx="71" cy="71" r="${radius}" fill="none" stroke="#f3f4f6" stroke-width="15"></circle>
                 ${circlesSvg}
               </svg>
               <div class="donut-center">
@@ -1622,7 +1750,7 @@
       editIdInput.value = "";
       document.getElementById("registroCard").classList.remove("editing-mode");
       document.getElementById("formTitle").innerHTML = `
-        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         <span>Registro Rápido</span>
       `;
       document.getElementById("editBanner").style.display = "none";
@@ -1655,7 +1783,7 @@
 
       document.getElementById("registroCard").classList.add("editing-mode");
       document.getElementById("formTitle").innerHTML = `
-        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span>Editar Movimiento</span>
       `;
       document.getElementById("editBanner").style.display = "flex";
@@ -2003,19 +2131,19 @@
           const yGas = baseY - hGas;
 
           return `
-            <rect x="${x}" y="${yIng}" width="${halfW}" height="${hIng}" rx="3" fill="#15803d">
+            <rect x="${x}" y="${yIng}" width="${halfW}" height="${hIng}" rx="3" fill="#166534">
               <title>${escapeHtml(m.periodo)} Ingresos: ${fmtMoney(ing)}</title>
             </rect>
-            <rect x="${x + halfW + 4}" y="${yGas}" width="${halfW}" height="${hGas}" rx="3" fill="#dc2626">
+            <rect x="${x + halfW + 4}" y="${yGas}" width="${halfW}" height="${hGas}" rx="3" fill="#991b1b">
               <title>${escapeHtml(m.periodo)} Gastos: ${fmtMoney(gas)}</title>
             </rect>
-            <text x="${x + colW / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" fill="#475569">${escapeHtml(m.periodo)}</text>
+            <text x="${x + colW / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" fill="#6b7280">${escapeHtml(m.periodo)}</text>
           `;
         }).join("");
 
         boxMensual.innerHTML = `
           <svg class="chart-svg" viewBox="0 0 ${totalW} ${h}" role="img" aria-label="Gráfico de ingresos y gastos por mes">
-            <line x1="8" y1="${baseY}" x2="${totalW - 8}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1" />
+            <line x1="8" y1="${baseY}" x2="${totalW - 8}" y2="${baseY}" stroke="#e5e7eb" stroke-width="1" />
             ${barrasSvg}
           </svg>
         `;
@@ -2031,7 +2159,7 @@
         boxCats.innerHTML = '<div class="empty-note">Sin gastos por categoría en este rango.</div>';
       } else {
         const maxCat = Math.max(1, ...topCats.map((c) => c.valor));
-        const palette = ["#0f766e", "#1d4ed8", "#d97706", "#7c3aed", "#db2777", "#475569"];
+        const palette = ["#334155", "#64748b", "#0f766e", "#b45309", "#6366f1", "#78716c"];
         const rowH = 24;
         const chartH = topCats.length * rowH + 8;
 
@@ -2044,10 +2172,10 @@
             : String(c.categoria || "");
 
           return `
-            <text x="0" y="${y + 12}" font-size="10.5" fill="#1e293b">${escapeHtml(labelCorto)}</text>
-            <rect x="105" y="${y + 2}" width="115" height="12" rx="4" fill="#e2e8f0" />
-            <rect x="105" y="${y + 2}" width="${Math.round((pct / 100) * 115)}" height="12" rx="4" fill="${color}" />
-            <text x="296" y="${y + 12}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f172a">${fmtMoney(c.valor)}</text>
+            <text x="0" y="${y + 12}" font-size="10.5" fill="#374151">${escapeHtml(labelCorto)}</text>
+            <rect x="105" y="${y + 2}" width="115" height="11" rx="4" fill="#e5e7eb" />
+            <rect x="105" y="${y + 2}" width="${Math.round((pct / 100) * 115)}" height="11" rx="4" fill="${color}" />
+            <text x="296" y="${y + 12}" text-anchor="end" font-size="10.5" font-weight="600" fill="#111827">${fmtMoney(c.valor)}</text>
           `;
         }).join("");
 
@@ -2356,8 +2484,7 @@
             const esIngreso = String(m.tipo || "").toLowerCase().includes("ingreso");
             const signo = esIngreso ? "+" : "-";
             const cls = esIngreso ? "pos" : "neg";
-            const iconCls = esIngreso ? "ing" : "gas";
-            const iconSym = esIngreso ? "↗" : "↙";
+            const ico = getMovimientoIcono(m);
             const idEscapado = escapeHtml(m.id || "");
             const btnEditHtml = m.id
               ? `<button type="button" class="btn-edit" onclick="iniciarEdicionMovimiento('${idEscapado}')">Editar</button>`
@@ -2365,7 +2492,7 @@
 
             return `
               <div class="row-item">
-                <div class="mov-icon ${iconCls}" aria-hidden="true">${iconSym}</div>
+                <div class="mov-icon" style="background:${ico.bg};border-color:${ico.border};color:${ico.fg};" aria-hidden="true">${ico.html}</div>
                 <div class="row-main">
                   <div class="row-title">${escapeHtml(m.concepto)}</div>
                   <div class="row-sub">${escapeHtml(m.fecha)} • ${escapeHtml(m.categoria)} • ${escapeHtml(m.metodo_pago)}</div>
